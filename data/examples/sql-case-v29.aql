@@ -1,0 +1,5 @@
+table accounts { id int; balance int; state string; }
+insert into accounts (id,balance,state) values (1,100,"open");
+insert into accounts (id,balance,state) values (2,0,"closed");
+select id, case when balance > 0 then "funded" else "empty" end as bucket from accounts order by id;
+select id, case when state == "open" then "active" else "inactive" end as label from accounts order by id;

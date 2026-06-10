@@ -1,0 +1,8 @@
+create table accounts (id int, owner string, balance int);
+insert into accounts (id, owner, balance) values (1, "Mario", 100);
+backup to "backups/base-001";
+insert into accounts (id, owner, balance) values (2, "Reserve", 250);
+backup incremental to "backups/inc-002";
+backup chain status;
+backup chain verify "backups";
+restore chain plan "backups";

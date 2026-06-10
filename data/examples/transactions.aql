@@ -1,0 +1,11 @@
+table users { id int primary; name string index; email string unique; balance decimal encrypted; }
+
+begin;
+insert users { id: 1; name: "Mario"; email: "mario@example.com"; balance: 250.50; }
+commit;
+
+begin;
+insert users { id: 2; name: "Discard"; email: "discard@example.com"; balance: 1.00; }
+rollback;
+
+select users;

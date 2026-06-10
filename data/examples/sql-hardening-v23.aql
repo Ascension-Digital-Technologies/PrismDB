@@ -1,0 +1,8 @@
+create table checks (id int primary, balance decimal, check (balance >= 0));
+insert into checks (id, balance) values (1, 10.00);
+create table defaults_expr (id int primary, created string default now(), token string default uuid());
+start transaction;
+savepoint before_more;
+rollback to savepoint before_more;
+commit;
+select * from users left join orders on id = user_id;

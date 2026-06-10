@@ -1,0 +1,6 @@
+cache set "session:1" "abc" ttl 3600;
+cache get "session:1";
+cache incr views;
+cache hash set user1 name "Mario";
+cache hash get user1 name;
+cache status;

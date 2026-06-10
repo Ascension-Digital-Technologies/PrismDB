@@ -1,0 +1,8 @@
+set durability = throughput;
+wal status;
+commit status;
+table commits { id int primary; value string; }
+insert commits { id: 1; value: "one"; }
+insert commits { id: 2; value: "two"; }
+wal status;
+commit status;

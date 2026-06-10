@@ -1,0 +1,7 @@
+create table users { id int primary; name string index; email string unique; balance decimal; };
+prepare insert_user as insert into users (id, name, email, balance) values (?, ?, ?, ?);
+execute insert_user(1, 'Mario', 'mario@example.com', 250.50);
+prepare update_user_balance as update users set balance = ? where id = ?;
+execute update_user_balance(300.00, 1);
+prepare delete_user as delete from users where id = ?;
+execute delete_user(1);

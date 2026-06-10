@@ -1,0 +1,15 @@
+create table people (id int primary, dept string, score int);
+insert into people (id,dept,score) values (1,"a",10);
+insert into people (id,dept,score) values (2,"a",10);
+insert into people (id,dept,score) values (3,"a",20);
+
+select id,
+  row_number() over (partition by dept order by score) as rn,
+  rank() over (partition by dept order by score) as rnk,
+  dense_rank() over (partition by dept order by score) as dr,
+  lag(score) over (partition by dept order by score) as prev
+from people order by score;
+
+transaction status;
+replication status;
+backup pitr status;

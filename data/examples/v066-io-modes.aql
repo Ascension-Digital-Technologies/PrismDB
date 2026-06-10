@@ -1,0 +1,7 @@
+io status;
+io mode buffered;
+io benchmark;
+io mode mmap;
+io status;
+io mode sequential;
+io benchmark;

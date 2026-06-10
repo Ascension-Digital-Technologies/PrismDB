@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PrismDB WebAdmin</title>
+<style>
+:root{
+  --bg:#07101f;--sidebar:#020617;--panel:#111827;--panel2:#0b1220;
+  --border:#243044;--text:#e5e7eb;--muted:#94a3b8;--faint:#64748b;
+  --accent:#3b82f6;--accent2:#60a5fa;--success:#10b981;--danger:#ef4444;
+  --shadow:0 24px 80px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top left,rgba(59,130,246,.16),transparent 34rem),var(--bg);color:var(--text);font-family:Inter,system-ui,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:310px;min-width:310px;background:rgba(2,6,23,.88);border-right:1px solid var(--border);padding:18px;overflow:auto;backdrop-filter:blur(18px)}
+.brand-row{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+.brand-mark{width:44px;height:44px;border-radius:15px;background:linear-gradient(135deg,var(--accent),#7c3aed);display:grid;place-items:center;font-size:23px;font-weight:900}
+.brand-title{font-weight:850;font-size:19px;letter-spacing:-.03em}
+.brand-subtitle{font-size:12px;color:var(--muted);margin-top:2px}
+.connection-card{border:1px solid var(--border);background:linear-gradient(180deg,rgba(17,24,39,.96),rgba(15,23,42,.84));border-radius:17px;padding:14px;margin-bottom:16px;box-shadow:var(--shadow)}
+.connection-line{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:750}
+.status-dot{width:10px;height:10px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 4px rgba(239,68,68,.13)}
+.status-dot.online{background:var(--success);box-shadow:0 0 0 4px rgba(16,185,129,.13)}
+.connection-url{color:var(--muted);font-size:11px;margin:9px 0 12px;word-break:break-all}
+.primary,.secondary,.tree-toolbar button{border-radius:10px;padding:9px 13px;color:white;transition:.13s ease}
+.primary{background:linear-gradient(135deg,var(--accent),#2563eb);font-weight:800}
+.secondary,.tree-toolbar button{background:#0b1220;border:1px solid var(--border);color:var(--text)}
+.full{width:100%}
+button:hover{transform:translateY(-1px)}
+.tree-toolbar{display:flex;gap:8px;margin-bottom:15px}
+.tree-toolbar input,.grid-tools input,.grid-tools select{width:100%;background:#071120;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 12px;outline:0}
+.tree-toolbar button{width:42px;min-width:42px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+.section-title{color:var(--faint);font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:900;margin:15px 0 8px}
+.database-tree{display:flex;flex-direction:column;gap:4px}
+.db-node,.table-node{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 9px;border-radius:10px;border:1px solid transparent;cursor:pointer}
+.db-node:hover,.table-node:hover{background:rgba(30,41,59,.75);border-color:var(--border)}
+.db-node.active,.table-node.active{background:rgba(59,130,246,.18);border-color:rgba(59,130,246,.36)}
+.node-left{display:flex;align-items:center;gap:8px;min-width:0}
+.node-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.node-badge{font-size:11px;color:var(--muted);background:rgba(148,163,184,.12);border:1px solid rgba(148,163,184,.15);border-radius:999px;padding:2px 7px}
+.table-children{margin:2px 0 8px 18px;border-left:1px solid var(--border);padding-left:8px}
+.empty-box{color:var(--muted);font-size:13px;border:1px dashed var(--border);border-radius:12px;padding:12px}
+.workspace{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{min-height:78px;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;background:rgba(15,23,42,.72);border-bottom:1px solid var(--border);backdrop-filter:blur(18px)}
+h1{font-size:23px;margin:0;letter-spacing:-.035em}
+.topbar p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.top-actions{display:flex;gap:8px}
+.tabs{display:flex;gap:3px;background:rgba(15,23,42,.52);border-bottom:1px solid var(--border);padding:10px 18px 0}
+.tab{background:transparent;color:var(--muted);padding:11px 16px;border-bottom:2px solid transparent;font-weight:800}
+.tab.active{color:var(--accent2);border-bottom-color:var(--accent2)}
+.content{flex:1;overflow:auto;padding:18px}
+.view{display:none}
+.view.active{display:block}
+.panel{background:rgba(17,24,39,.9);border:1px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.panel.padded{padding:18px}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:18px;border-bottom:1px solid var(--border)}
+h2{margin:0;font-size:17px}
+.panel p,.muted{color:var(--muted);font-size:13px;margin:5px 0 0}
+.grid-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grid-tools input{width:220px}.grid-tools select{width:auto}
+.state-box{min-height:260px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;color:var(--muted);padding:34px}
+.state-box.error .state-icon{color:var(--danger)}
+.state-box.loading .state-icon{animation:pulse 1s ease-in-out infinite}
+.state-icon{font-size:42px;color:var(--accent2);margin-bottom:10px}
+.state-box h3{margin:0 0 6px;color:var(--text)}
+.hidden{display:none!important}
+.grid-meta,.grid-footer,.result-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);color:var(--muted);font-size:12px}
+.grid-footer{border-top:1px solid var(--border);border-bottom:0}
+.table-wrap{overflow:auto}
+.data-grid{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.data-grid th{position:sticky;top:0;z-index:1;background:#0b1220;color:#cbd5e1;text-align:left;padding:11px 12px;border-bottom:1px solid var(--border);white-space:nowrap;font-weight:900}
+.data-grid td{padding:10px 12px;border-bottom:1px solid rgba(36,48,68,.76);white-space:nowrap;max-width:420px;overflow:hidden;text-overflow:ellipsis}
+.data-grid tr:hover td{background:rgba(59,130,246,.08)}
+.sortable{cursor:pointer}
+.sql-editor{margin:18px;display:grid;grid-template-columns:48px 1fr;min-height:190px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:#050b14}
+.line-gutter{background:#020617;color:var(--faint);border-right:1px solid var(--border);padding:14px 12px;text-align:right;font-family:Consolas,monospace;line-height:1.55;white-space:pre}
+textarea{min-height:190px;resize:vertical;border:0;outline:0;background:#050b14;color:#dbeafe;padding:14px;font-family:Consolas,monospace;line-height:1.55}
+.result-box{margin:0;min-height:150px;padding:16px;background:#071120;color:#d1d5db;border-top:1px solid var(--border);white-space:pre-wrap;overflow:auto}
+.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.metric{padding:18px;border:1px solid var(--border);border-radius:16px;background:rgba(17,24,39,.9);box-shadow:var(--shadow)}
+.metric span{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}.metric strong{font-size:22px}
+.log-list{padding:14px;display:flex;flex-direction:column;gap:8px}
+.log-item{display:grid;grid-template-columns:145px 100px 1fr;gap:10px;border:1px solid var(--border);border-radius:12px;padding:10px;background:rgba(15,23,42,.62);font-size:12px;color:var(--muted)}
+.log-msg{color:var(--text)}
+.toast-stack{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:50}
+.toast{padding:12px 14px;border-radius:12px;background:#0b1220;border:1px solid var(--border);box-shadow:var(--shadow);min-width:260px;font-size:13px}
+.toast.error{border-color:rgba(239,68,68,.58)}.toast.success{border-color:rgba(16,185,129,.58)}
+@keyframes pulse{50%{opacity:.55}}
+@media(max-width:980px){.app{flex-direction:column}.sidebar{width:100%;min-width:0;max-height:38vh}.metric-grid{grid-template-columns:1fr 1fr}.topbar{align-items:flex-start;flex-direction:column}}
+
+
+/* v3 workstation upgrades */
+body.light{
+  --bg:#f8fafc;--sidebar:#ffffff;--panel:#ffffff;--panel2:#f1f5f9;
+  --border:#dbe3ef;--text:#0f172a;--muted:#475569;--faint:#64748b;
+  background:#f8fafc;
+}
+body.light .sidebar{background:#ffffff}
+body.light .connection-card,
+body.light .panel,
+body.light .metric{background:#ffffff}
+body.light .secondary,
+body.light .tree-toolbar button,
+body.light input,
+body.light select{background:#f8fafc;color:var(--text)}
+body.compact .data-grid td{padding:6px 10px}
+body.compact .data-grid th{padding:7px 10px}
+body.compact .panel-head{padding:12px}
+body.compact .content{padding:12px}
+body.compact .metric{padding:12px}
+
+.row-inspector{
+  position:fixed;top:0;right:0;height:100vh;width:420px;max-width:92vw;
+  background:rgba(11,18,32,.98);border-left:1px solid var(--border);
+  transform:translateX(110%);transition:transform .18s ease;z-index:35;
+  box-shadow:-24px 0 80px rgba(0,0,0,.38);display:flex;flex-direction:column;
+}
+body.light .row-inspector{background:#ffffff}
+.row-inspector.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px;border-bottom:1px solid var(--border)}
+.drawer-head h2{margin:0}
+.drawer-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.drawer-body{padding:14px;overflow:auto;flex:1}
+.drawer-actions{display:flex;gap:8px;padding:14px;border-top:1px solid var(--border)}
+.inspector-row{
+  display:grid;grid-template-columns:130px 1fr;gap:10px;
+  padding:10px;border-bottom:1px solid var(--border);font-size:13px;
+}
+.inspector-key{color:var(--muted);font-weight:800;overflow:hidden;text-overflow:ellipsis}
+.inspector-value{word-break:break-word;font-family:Consolas,monospace}
+.data-grid tbody tr{cursor:pointer}
+.data-grid tbody tr.selected-row td{background:rgba(96,165,250,.16)}
+
+.command-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;
+  display:flex;align-items:flex-start;justify-content:center;padding-top:11vh;
+}
+.command-box{
+  width:680px;max-width:92vw;border:1px solid var(--border);border-radius:18px;
+  background:#071120;box-shadow:var(--shadow);overflow:hidden;
+}
+body.light .command-box{background:#ffffff}
+.command-head{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--border)}
+.command-head input{flex:1}
+.command-list{max-height:420px;overflow:auto;padding:8px}
+.command-item{
+  padding:12px;border-radius:12px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;
+}
+.command-item:hover,.command-item.active{background:rgba(59,130,246,.16)}
+.command-title{font-weight:800}
+.command-hint{color:var(--muted);font-size:12px}
+.sql-toolbar-lite{
+  display:flex;gap:8px;padding:0 18px 12px;flex-wrap:wrap;
+}
+.sql-danger{
+  margin:0 18px 12px;padding:10px 12px;border-radius:12px;
+  border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.12);color:#fbbf24;font-size:13px;
+}
+.hidden{display:none!important}
+
+.management-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.management-card{border:1px solid var(--border);border-radius:16px;background:rgba(15,23,42,.62);padding:14px}
+.management-card h3{margin:0 0 8px;font-size:15px}.management-card p{color:var(--muted);font-size:12px;margin:0 0 10px}
+.management-card textarea{width:100%;min-height:110px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px}
+.result-table-shell{border-top:1px solid var(--border)}
+.ops-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.ops-card{border:1px solid var(--border);border-radius:16px;background:rgba(15,23,42,.62);overflow:hidden}
+.ops-card h3{margin:0;padding:12px 14px;border-bottom:1px solid var(--border);font-size:14px}.ops-card pre{margin:0;min-height:120px;max-height:260px}
+@media(max-width:980px){.management-grid,.ops-grid{grid-template-columns:1fr}}
+
+
+/* v48 workbench/schema/events polish */
+.builder-grid,.saved-query-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.builder-row{display:grid;grid-template-columns:1fr 1fr 100px 90px 44px;gap:8px;margin-top:8px}
+.builder-row input,.builder-row select,.saved-query-grid input{width:100%;background:#071120;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 12px;outline:0}
+body.light .builder-row input,body.light .builder-row select,body.light .saved-query-grid input{background:#f8fafc;color:var(--text)}
+.toolbar-split{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.saved-query-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.saved-query-item{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--border);border-radius:12px;padding:10px;background:rgba(15,23,42,.62)}
+.saved-query-item strong{font-size:13px}.saved-query-item span{color:var(--muted);font-size:12px}
+.event-tools{display:flex;gap:8px;flex-wrap:wrap;padding:14px}
+.event-tools input,.event-tools select{background:#071120;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 12px;outline:0}
+body.light .event-tools input,body.light .event-tools select{background:#f8fafc;color:var(--text)}
+@media(max-width:980px){.builder-grid,.saved-query-grid{grid-template-columns:1fr}.builder-row{grid-template-columns:1fr 1fr}.builder-row button{grid-column:1/-1}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand-row">
+      <div class="brand-mark">P</div>
+      <div>
+        <div class="brand-title">PrismDB WebAdmin</div>
+        <div class="brand-subtitle">Live PrismDB Console</div>
+      </div>
+    </div>
+
+    <div class="connection-card">
+      <div class="connection-line"><span id="status-dot" class="status-dot"></span><span id="connection-status">Disconnected</span></div>
+      <div class="connection-url">/api/webadmin</div>
+      <button id="connect-btn" class="primary full">Connect</button>
+    </div>
+
+    <div class="tree-toolbar">
+      <input id="tree-search" placeholder="Search databases or tables">
+      <button id="refresh-tree-btn" title="Refresh">↻</button>
+    </div>
+
+    <div class="section-title">Database Tree</div>
+    <div id="database-tree" class="database-tree">
+      <div class="empty-box">Connect to load databases.</div>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <header class="topbar">
+      <div>
+        <h1 id="page-title">PrismDB Workspace</h1>
+        <p id="page-subtitle">Connect to your PrismDB WebAdmin API to begin.</p>
+      </div>
+      <div class="top-actions">
+        <button id="command-btn" class="secondary">⌘K</button>
+        <button id="theme-btn" class="secondary">Theme</button>
+        <button id="density-btn" class="secondary">Density</button>
+        <button id="refresh-btn" class="secondary">Refresh</button>
+        <button id="clear-log-btn" class="secondary">Clear Logs</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="browse">Browse</button>
+      <button class="tab" data-tab="structure">Structure</button>
+      <button class="tab" data-tab="sql">SQL</button>
+      <button class="tab" data-tab="manage">Manage</button>
+      <button class="tab" data-tab="monitor">Monitor</button>
+      <button class="tab" data-tab="mysql">MySQL Gap</button>
+      <button class="tab" data-tab="backup">Backup</button>
+      <button class="tab" data-tab="indexes">Indexes</button>
+      <button class="tab" data-tab="schema-admin">Schema</button>
+      <button class="tab" data-tab="config">Config</button>
+      <button class="tab" data-tab="events">Events</button>
+      <button class="tab" data-tab="admin">Admin</button>
+      <button class="tab" data-tab="logs">Logs</button>
+    </nav>
+
+    <section class="content">
+      <div id="view-browse" class="view active">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Browse Rows</h2>
+              <p id="browse-subtitle">Select a table from the database tree.</p>
+            </div>
+            <div class="grid-tools">
+              <input id="grid-filter" placeholder="Filter loaded rows">
+              <select id="page-size">
+                <option value="25">25 rows</option>
+                <option value="50">50 rows</option>
+                <option value="100">100 rows</option>
+              </select>
+              <button id="reload-rows-btn" class="primary">Reload</button>
+            </div>
+          </div>
+
+          <div id="browse-state" class="state-box">
+            <div class="state-icon">▦</div>
+            <h3>No table selected</h3>
+            <p>Choose a table to load live rows from the PrismDB backend.</p>
+          </div>
+
+          <div id="grid-shell" class="grid-shell hidden">
+            <div class="grid-meta">
+              <span id="grid-count">0 rows</span>
+              <span id="grid-source">Live backend</span>
+            </div>
+            <div class="table-wrap"><table id="rows-table" class="data-grid"></table></div>
+            <div class="grid-footer">
+              <button id="prev-page-btn" class="secondary">Previous</button>
+              <span id="page-label">Page 1</span>
+              <button id="next-page-btn" class="secondary">Next</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-structure" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Structure</h2>
+              <p>Live schema from the selected table.</p>
+            </div>
+            <button id="reload-schema-btn" class="primary">Reload Schema</button>
+          </div>
+          <div id="schema-state" class="state-box">
+            <div class="state-icon">◇</div>
+            <h3>No schema loaded</h3>
+            <p>Select a table to request schema details from PrismDB.</p>
+          </div>
+          <div id="schema-shell" class="table-wrap hidden">
+            <table id="schema-table" class="data-grid"></table>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-sql" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>SQL Workbench</h2>
+              <p>Queries execute through the PrismDB WebAdmin API.</p>
+            </div>
+            <div class="top-actions"><button id="explain-query-btn" class="secondary">Explain</button><button id="explain-analyze-query-btn" class="secondary">Explain Analyze</button><button id="run-query-btn" class="primary">Run Query</button></div>
+          </div>
+          <div class="sql-editor">
+            <div id="line-gutter" class="line-gutter">1</div>
+            <textarea id="query-input" spellcheck="false" placeholder="SELECT * FROM users LIMIT 25;"></textarea>
+          </div>
+          <div id="sql-warning" class="sql-danger hidden"></div>
+          <div class="sql-toolbar-lite">
+            <button id="format-query-btn" class="secondary">Format</button>
+            <button id="clear-query-btn" class="secondary">Clear</button>
+            <button id="copy-query-btn" class="secondary">Copy SQL</button>
+            <button id="query-history-btn" class="secondary">History</button>
+            <button id="save-query-btn" class="secondary">Save Query</button>
+            <button id="favorite-query-btn" class="secondary">Favorite</button>
+            <button id="export-query-csv-btn" class="secondary">Export CSV</button>
+            <button id="export-query-json-btn" class="secondary">Export JSON</button>
+          </div>
+          <div class="result-head">
+            <span>Query Results</span>
+            <span id="query-timing">Idle</span>
+          </div>
+          <div id="query-table-shell" class="result-table-shell hidden"><div class="table-wrap"><table id="query-table" class="data-grid"></table></div></div>
+          <pre id="query-results" class="result-box"></pre>
+          <div class="panel padded" style="margin:18px">
+            <h2>Saved Queries</h2>
+            <p class="muted">Local saved queries and favorites for the PrismDB WebAdmin workbench.</p>
+            <div class="saved-query-grid">
+              <input id="saved-query-name" placeholder="Query name">
+              <input id="saved-query-filter" placeholder="Filter saved queries">
+            </div>
+            <div id="saved-query-list" class="saved-query-list"></div>
+          </div>
+        </div>
+      </div>
+
+
+      <div id="view-manage" class="view">
+        <div class="management-grid">
+          <div class="management-card">
+            <h3>Create Table</h3>
+            <p>Run a guarded table creation statement through the WebAdmin API.</p>
+            <textarea id="create-table-sql" spellcheck="false">table users { id int primary; name string; }</textarea>
+            <button id="create-table-btn" class="primary full">Create Table</button>
+          </div>
+          <div class="management-card">
+            <h3>Drop Table</h3>
+            <p>Requires confirmation and sends only a table name to the backend guard.</p>
+            <input id="drop-table-name" placeholder="table_name">
+            <button id="drop-table-btn" class="secondary full" style="margin-top:10px">Drop Table</button>
+          </div>
+          <div class="management-card">
+            <h3>Import SQL</h3>
+            <p>Execute a semicolon-separated SQL batch. Use for schema/data imports.</p>
+            <textarea id="import-sql" spellcheck="false" placeholder="CREATE TABLE ...;
+INSERT INTO ...;"></textarea>
+            <button id="import-sql-btn" class="primary full">Import SQL Batch</button>
+          </div>
+          <div class="management-card">
+            <h3>Export SQL</h3>
+            <p>Generate a tooling-friendly export stub for the selected table or database.</p>
+            <button id="export-sql-btn" class="primary full">Export Selected Table</button>
+            <pre id="export-sql-output" class="result-box" style="margin-top:10px"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-monitor" class="view">
+        <div class="metric-grid">
+          <div class="metric"><span>Backend</span><strong id="metric-backend">Offline</strong></div>
+          <div class="metric"><span>Databases</span><strong id="metric-databases">0</strong></div>
+          <div class="metric"><span>Tables</span><strong id="metric-tables">0</strong></div>
+          <div class="metric"><span>Last Query</span><strong id="metric-query">—</strong></div>
+          <div class="metric"><span>Reads/sec</span><strong id="metric-reads">—</strong></div>
+          <div class="metric"><span>Writes/sec</span><strong id="metric-writes">—</strong></div>
+          <div class="metric"><span>Latency</span><strong id="metric-latency">—</strong></div>
+          <div class="metric"><span>Storage</span><strong id="metric-storage">—</strong></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Live Monitor</h2>
+              <p>No fake telemetry. Values populate only when the backend returns metrics.</p>
+            </div>
+            <button id="reload-metrics-btn" class="primary">Reload Metrics</button>
+          </div>
+          <pre id="metrics-json" class="result-box"></pre>
+        </div>
+        <div class="ops-grid">
+          <div class="ops-card"><h3>WAL</h3><pre id="ops-wal" class="result-box"></pre></div>
+          <div class="ops-card"><h3>Backup / PITR</h3><pre id="ops-backup" class="result-box"></pre></div>
+          <div class="ops-card"><h3>Replication</h3><pre id="ops-replication" class="result-box"></pre></div>
+          <div class="ops-card"><h3>Release Gate</h3><pre id="ops-release" class="result-box"></pre></div>
+        </div>
+
+      </div>
+
+
+      <div id="view-mysql" class="view">
+        <div class="panel padded">
+          <div class="panel-head" style="padding:0 0 16px;border-bottom:1px solid var(--border);margin-bottom:16px">
+            <div>
+              <h2>MySQL Readiness</h2>
+              <p class="muted">PrismDB's current gap tracker against a MySQL-style database product. This is intentionally honest and progress-oriented.</p>
+            </div>
+            <button id="reload-mysql-btn" class="primary">Reload Readiness</button>
+          </div>
+          <div class="metric-grid">
+            <div class="metric"><span>Overall</span><strong id="mysql-overall">—</strong></div>
+            <div class="metric"><span>Target</span><strong id="mysql-target">—</strong></div>
+            <div class="metric"><span>Strongest Area</span><strong id="mysql-strongest">—</strong></div>
+            <div class="metric"><span>Biggest Gap</span><strong id="mysql-gap">—</strong></div>
+          </div>
+          <div class="table-wrap"><table id="mysql-table" class="data-grid"></table></div>
+          <div class="result-head"><span>Compatibility Case Matrix</span><span id="mysql-suite-label">Suite idle</span></div>
+          <div class="table-wrap"><table id="mysql-suite-table" class="data-grid"></table></div>
+          <div class="result-head"><span>MySQL Migration Wizard</span><span id="mysql-integration-label">Integration idle</span></div>
+          <div class="grid-tools" style="margin:12px 0">
+            <input id="mysql-wizard-host" placeholder="MySQL/PrismDB host" value="127.0.0.1">
+            <input id="mysql-wizard-port" placeholder="Port" value="3307">
+            <input id="mysql-wizard-db" placeholder="Database" value="prismdb">
+            <select id="mysql-wizard-mode"><option value="export">Export</option><option value="import">Import</option><option value="bridge">Bridge</option><option value="binlog">Binlog Follow</option></select>
+            <button id="mysql-wizard-build-btn" class="secondary">Build Command</button>
+          </div>
+          <div class="empty-box" style="margin:0 0 12px">v60 adds binlog follower commands, type mapping v2, and protocol metadata expansion for MySQL GUI/driver compatibility.</div>
+          <div class="table-wrap"><table id="mysql-integration-table" class="data-grid"></table></div>
+          <pre id="mysql-wizard-output" class="result-box"></pre>
+          <div class="result-head"><span>Recommended Build Order</span><span id="mysql-label">Idle</span></div>
+          <pre id="mysql-output" class="result-box"></pre>
+        </div>
+      </div>
+
+      <div id="view-backup" class="view">
+        <div class="panel padded">
+          <h2>Backup / Restore</h2>
+          <p>Create backups, verify backup paths, and run restore dry-runs without changing files.</p>
+          <div class="grid-tools" style="margin-top:14px">
+            <input id="backup-path" placeholder="Backup path, e.g. backups/webadmin-full">
+            <button id="create-backup-btn" class="primary">Create Backup</button>
+            <button id="create-incremental-btn" class="secondary">Incremental</button>
+            <button id="verify-backup-btn" class="secondary">Verify</button>
+            <button id="restore-dry-run-btn" class="secondary">Restore Dry Run</button>
+            <button id="restore-plan-btn" class="secondary">Restore Plan</button>
+          </div>
+          <div class="result-head"><span>Backup Output</span><span id="backup-status-label">Idle</span></div>
+          <pre id="backup-output" class="result-box"></pre>
+        </div>
+      </div>
+
+      <div id="view-indexes" class="view">
+        <div class="panel padded">
+          <h2>Index Management</h2>
+          <p>Inspect, create, and drop table indexes through guarded API calls.</p>
+          <div class="grid-tools" style="margin-top:14px">
+            <input id="index-name" placeholder="Index name">
+            <input id="index-table" placeholder="Table">
+            <input id="index-column" placeholder="Column">
+            <select id="index-unique"><option value="false">Non-unique</option><option value="true">Unique</option></select>
+            <button id="create-index-btn" class="primary">Create Index</button>
+            <button id="drop-index-btn" class="secondary">Drop Index</button>
+            <button id="reload-indexes-btn" class="secondary">Reload</button>
+          </div>
+          <div class="result-head"><span>Index Status</span><span id="index-status-label">Idle</span></div>
+          <pre id="indexes-output" class="result-box"></pre>
+        </div>
+      </div>
+
+      <div id="view-schema-admin" class="view">
+        <div class="panel padded">
+          <h2>Schema Designer</h2>
+          <p class="muted">Guarded schema actions. These call PrismDB DDL through the WebAdmin API.</p>
+          <div class="grid-tools" style="margin-top:14px">
+            <input id="schema-table-name" placeholder="Table name">
+            <input id="schema-column-name" placeholder="Column name">
+            <input id="schema-column-type" placeholder="Column type, e.g. TEXT">
+            <button id="schema-add-column-btn" class="primary">Add Column</button>
+            <button id="schema-drop-column-btn" class="secondary">Drop Column</button>
+          </div>
+          <div class="grid-tools" style="margin-top:10px">
+            <input id="schema-old-table" placeholder="Old table name">
+            <input id="schema-new-table" placeholder="New table name">
+            <button id="schema-rename-table-btn" class="primary">Rename Table</button>
+            <button id="schema-truncate-table-btn" class="secondary">Truncate Selected</button>
+          </div>
+          <div class="panel padded" style="margin-top:16px">
+            <h2>Visual Table Builder</h2>
+            <p class="muted">Build CREATE TABLE SQL visually, preview it, then run through the guarded create-table API.</p>
+            <div class="grid-tools" style="margin-top:14px">
+              <input id="builder-table-name" placeholder="new_table_name">
+              <button id="builder-add-column-btn" class="secondary">Add Column</button>
+              <button id="builder-generate-btn" class="primary">Generate SQL</button>
+              <button id="builder-create-btn" class="secondary">Create From Preview</button>
+            </div>
+            <div id="builder-columns"></div>
+            <pre id="builder-sql-preview" class="result-box" style="margin-top:12px"></pre>
+          </div>
+          <div class="result-head"><span>Schema Action Output</span><span id="schema-action-label">Idle</span></div>
+          <pre id="schema-action-output" class="result-box"></pre>
+        </div>
+      </div>
+
+      <div id="view-config" class="view">
+        <div class="panel padded">
+          <h2>Config</h2>
+          <p class="muted">View effective WebAdmin settings and validate pasted config text before applying it outside the UI.</p>
+          <div class="grid-tools" style="margin-top:14px">
+            <button id="reload-config-btn" class="primary">Reload Config</button>
+            <button id="validate-config-btn" class="secondary">Validate Text</button>
+          </div>
+          <textarea id="config-input" spellcheck="false" placeholder="Paste config text to validate..."></textarea>
+          <div class="result-head"><span>Effective Config / Validation</span><span id="config-label">Idle</span></div>
+          <pre id="config-output" class="result-box"></pre>
+        </div>
+      </div>
+
+      <div id="view-events" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Events</h2>
+              <p>Backend status events exposed through WebAdmin.</p>
+            </div>
+            <button id="reload-events-btn" class="primary">Reload Events</button>
+          </div>
+          <div class="event-tools">
+            <input id="events-filter" placeholder="Filter events">
+            <select id="events-severity"><option value="">All severities</option><option value="info">Info</option><option value="warn">Warn</option><option value="error">Error</option></select>
+            <button id="copy-events-btn" class="secondary">Copy JSON</button>
+            <button id="export-events-btn" class="secondary">Export Logs</button>
+            <button id="live-events-btn" class="secondary">Live Refresh Off</button>
+          </div>
+          <div id="events-list" class="log-list"></div>
+        </div>
+      </div>
+
+      <div id="view-admin" class="view">
+        <div class="metric-grid">
+          <div class="metric"><span>Auth Required</span><strong id="admin-auth-required">—</strong></div>
+          <div class="metric"><span>Session</span><strong id="admin-session">—</strong></div>
+          <div class="metric"><span>Role</span><strong id="admin-role">Admin</strong></div>
+          <div class="metric"><span>API Base</span><strong id="admin-api-base">8787</strong></div>
+        </div>
+        <div class="panel padded">
+          <h2>Admin Session</h2>
+          <p>Review session state and logout from the local WebAdmin token session.</p>
+          <div class="grid-tools" style="margin-top:14px">
+            <button id="reload-session-btn" class="primary">Reload Session</button>
+            <button id="logout-btn" class="secondary">Logout</button>
+          </div>
+          <pre id="session-output" class="result-box"></pre>
+        </div>
+      </div>
+
+      <div id="view-logs" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Activity Logs</h2>
+              <p>Frontend request and state logs.</p>
+            </div>
+          </div>
+          <div id="log-list" class="log-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<aside id="row-inspector" class="row-inspector">
+  <div class="drawer-head">
+    <div>
+      <h2>Row Inspector</h2>
+      <p id="inspector-subtitle">Select a row to inspect live backend data.</p>
+    </div>
+    <button id="close-inspector-btn" class="secondary">×</button>
+  </div>
+  <div id="inspector-body" class="drawer-body">
+    <div class="empty-box">No row selected.</div>
+  </div>
+  <div class="drawer-actions">
+    <button id="copy-row-json-btn" class="secondary">Copy JSON</button>
+    <button id="copy-row-sql-btn" class="secondary">Copy SQL</button>
+  </div>
+</aside>
+
+<div id="command-palette" class="command-overlay hidden">
+  <div class="command-box">
+    <div class="command-head">
+      <input id="command-input" placeholder="Type a command or table name...">
+      <button id="close-command-btn" class="secondary">Esc</button>
+    </div>
+    <div id="command-list" class="command-list"></div>
+  </div>
+</div>
+
+<div id="toast-stack" class="toast-stack"></div>
+<script type="module">
+class PrismWebAdminAPI {
+  constructor(baseUrl = "/api/webadmin") {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+    this.token = localStorage.getItem("prismdb-webadmin-token") || "";
+  }
+
+  setToken(token) {
+    this.token = token || "";
+    if (this.token) localStorage.setItem("prismdb-webadmin-token", this.token);
+    else localStorage.removeItem("prismdb-webadmin-token");
+  }
+
+  async request(path, options = {}) {
+    const started = performance.now();
+    const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+    if (this.token) headers["X-PrismDB-Admin-Token"] = this.token;
+    const response = await fetch(`${this.baseUrl}${path}`, {
+      ...options,
+      headers
+    });
+
+    const text = await response.text();
+    let payload;
+    try {
+      payload = text ? JSON.parse(text) : {};
+    } catch {
+      payload = { ok: false, error: text || "Invalid JSON response" };
+    }
+
+    if (!response.ok) {
+      const err = new Error(payload.error || payload.message || `HTTP ${response.status}`);
+      err.status = response.status;
+      err.payload = payload;
+      throw err;
+    }
+
+    payload.__request_ms = performance.now() - started;
+    return payload;
+  }
+
+  health() { return this.request("/health"); }
+  login(token) {
+    return this.request("/login", {
+      method: "POST",
+      body: JSON.stringify({ token })
+    });
+  }
+  databases() { return this.request("/databases"); }
+
+  tables(database) {
+    return this.request(`/tables?database=${encodeURIComponent(database || "")}`);
+  }
+
+  schema(table, database = "") {
+    const q = new URLSearchParams();
+    if (database) q.set("database", database);
+    q.set("table", table || "");
+    return this.request(`/schema?${q.toString()}`);
+  }
+
+  rows(table, options = {}) {
+    const q = new URLSearchParams();
+    if (options.database) q.set("database", options.database);
+    q.set("table", table || "");
+    q.set("page", String(options.page || 1));
+    q.set("page_size", String(options.pageSize || 25));
+    if (options.filter) q.set("filter", options.filter);
+    if (options.sort) q.set("sort", options.sort);
+    if (options.dir) q.set("dir", options.dir);
+    return this.request(`/rows?${q.toString()}`);
+  }
+
+  query(sql) {
+    return this.request("/query", {
+      method: "POST",
+      body: JSON.stringify({ query: sql })
+    });
+  }
+
+
+  explain(sql) {
+    return this.request("/sql/explain", { method: "POST", body: JSON.stringify({ query: sql }) });
+  }
+
+  explainAnalyze(sql) {
+    return this.request("/sql/explain-analyze", { method: "POST", body: JSON.stringify({ query: sql }) });
+  }
+
+  createTable(sql) {
+    return this.request("/admin/create-table", { method: "POST", body: JSON.stringify({ sql }) });
+  }
+
+  dropTable(table) {
+    return this.request("/admin/drop-table", { method: "POST", body: JSON.stringify({ table }) });
+  }
+
+  importSql(sql) {
+    return this.request("/admin/import-sql", { method: "POST", body: JSON.stringify({ sql }) });
+  }
+
+  exportSql(table = "") {
+    const q = new URLSearchParams();
+    if (table) q.set("table", table);
+    return this.request(`/admin/export-sql?${q.toString()}`);
+  }
+
+  ops() { return this.request("/ops"); }
+
+  metrics() {
+    return this.request("/metrics");
+  }
+
+  mysqlCompat() { return this.request("/mysql-compat"); }
+  mysqlCompatSuite() { return this.request("/mysql-compat-suite"); }
+  mysqlIntegration() { return this.request("/mysql-integration"); }
+
+  session() { return this.request("/session"); }
+  backupStatus() { return this.request("/admin/backup-status"); }
+  backup(path, incremental = false) {
+    return this.request(incremental ? "/admin/backup-incremental" : "/admin/backup", { method: "POST", body: JSON.stringify({ path }) });
+  }
+  backupVerify(path) { return this.request("/admin/backup-verify", { method: "POST", body: JSON.stringify({ path }) }); }
+  restoreDryRun(path) { return this.request("/admin/restore-dry-run", { method: "POST", body: JSON.stringify({ path }) }); }
+  restorePlan(path) { return this.request("/admin/restore-plan", { method: "POST", body: JSON.stringify({ path }) }); }
+  indexes(table = "") { return this.request(`/admin/indexes${table ? `?table=${encodeURIComponent(table)}` : ""}`); }
+  createIndex({ name, table, column, unique }) {
+    return this.request("/admin/create-index", { method: "POST", body: JSON.stringify({ name, table, column, unique: String(Boolean(unique)) }) });
+  }
+  dropIndex({ name, table, column }) {
+    return this.request("/admin/drop-index", { method: "POST", body: JSON.stringify({ name, table, column }) });
+  }
+
+  addColumn({ table, column, type }) {
+    return this.request("/admin/add-column", { method: "POST", body: JSON.stringify({ table, column, type }) });
+  }
+
+  dropColumn({ table, column }) {
+    return this.request("/admin/drop-column", { method: "POST", body: JSON.stringify({ table, column }) });
+  }
+
+  renameTable({ old_table, new_table }) {
+    return this.request("/admin/rename-table", { method: "POST", body: JSON.stringify({ old_table, new_table }) });
+  }
+
+  truncateTable(table) {
+    return this.request("/admin/truncate-table", { method: "POST", body: JSON.stringify({ table }) });
+  }
+
+  config() { return this.request("/config"); }
+  validateConfig(config) { return this.request("/config/validate", { method: "POST", body: JSON.stringify({ config }) }); }
+  events() { return this.request("/events"); }
+}
+
+
+
+const api = new PrismWebAdminAPI();
+
+const state = {
+  connected: false,
+  authRequired: false,
+  databases: [],
+  tablesByDatabase: new Map(),
+  activeDatabase: "",
+  activeTable: "",
+  page: 1,
+  pageSize: 25,
+  sort: "",
+  dir: "asc",
+  rows: [],
+  schema: [],
+  logs: [],
+  selectedRow: null,
+  queryHistory: JSON.parse(localStorage.getItem("prismdb-query-history") || "[]"),
+  savedQueries: JSON.parse(localStorage.getItem("prismdb-saved-queries") || "[]"),
+  lastQueryRows: [],
+  lastEvents: [],
+  eventLiveTimer: null,
+  theme: localStorage.getItem("prismdb-webadmin-theme") || "dark",
+  density: localStorage.getItem("prismdb-webadmin-density") || "comfortable"
+};
+
+const $ = id => document.getElementById(id);
+
+const el = {
+  status: $("connection-status"),
+  statusDot: $("status-dot"),
+  tree: $("database-tree"),
+  treeSearch: $("tree-search"),
+  pageTitle: $("page-title"),
+  pageSubtitle: $("page-subtitle"),
+  browseSubtitle: $("browse-subtitle"),
+  browseState: $("browse-state"),
+  gridShell: $("grid-shell"),
+  rowsTable: $("rows-table"),
+  gridCount: $("grid-count"),
+  gridSource: $("grid-source"),
+  pageLabel: $("page-label"),
+  gridFilter: $("grid-filter"),
+  pageSize: $("page-size"),
+  schemaState: $("schema-state"),
+  schemaShell: $("schema-shell"),
+  schemaTable: $("schema-table"),
+  queryInput: $("query-input"),
+  queryResults: $("query-results"),
+  queryTableShell: $("query-table-shell"),
+  queryTable: $("query-table"),
+  savedQueryName: $("saved-query-name"),
+  savedQueryFilter: $("saved-query-filter"),
+  savedQueryList: $("saved-query-list"),
+  createTableSql: $("create-table-sql"),
+  dropTableName: $("drop-table-name"),
+  importSql: $("import-sql"),
+  exportSqlOutput: $("export-sql-output"),
+  opsWal: $("ops-wal"),
+  opsBackup: $("ops-backup"),
+  opsReplication: $("ops-replication"),
+  opsRelease: $("ops-release"),
+  queryTiming: $("query-timing"),
+  lineGutter: $("line-gutter"),
+  metricBackend: $("metric-backend"),
+  metricDatabases: $("metric-databases"),
+  metricTables: $("metric-tables"),
+  metricQuery: $("metric-query"),
+  logList: $("log-list"),
+  toastStack: $("toast-stack"),
+  inspector: $("row-inspector"),
+  inspectorBody: $("inspector-body"),
+  inspectorSubtitle: $("inspector-subtitle"),
+  commandPalette: $("command-palette"),
+  commandInput: $("command-input"),
+  commandList: $("command-list"),
+  sqlWarning: $("sql-warning"),
+  metricsJson: $("metrics-json"),
+  metricReads: $("metric-reads"),
+  metricWrites: $("metric-writes"),
+  metricLatency: $("metric-latency"),
+  metricStorage: $("metric-storage"),
+  mysqlOverall: $("mysql-overall"),
+  mysqlTarget: $("mysql-target"),
+  mysqlStrongest: $("mysql-strongest"),
+  mysqlGap: $("mysql-gap"),
+  mysqlTable: $("mysql-table"),
+  mysqlOutput: $("mysql-output"),
+  mysqlLabel: $("mysql-label"),
+  mysqlSuiteLabel: $("mysql-suite-label"),
+  mysqlSuiteTable: $("mysql-suite-table"),
+  mysqlIntegrationLabel: $("mysql-integration-label"),
+  mysqlIntegrationTable: $("mysql-integration-table"),
+  mysqlWizardOutput: $("mysql-wizard-output"),
+  backupPath: $("backup-path"),
+  backupOutput: $("backup-output"),
+  backupStatusLabel: $("backup-status-label"),
+  indexName: $("index-name"),
+  indexTable: $("index-table"),
+  indexColumn: $("index-column"),
+  indexUnique: $("index-unique"),
+  indexesOutput: $("indexes-output"),
+  indexStatusLabel: $("index-status-label"),
+  adminAuthRequired: $("admin-auth-required"),
+  adminSession: $("admin-session"),
+  adminRole: $("admin-role"),
+  adminApiBase: $("admin-api-base"),
+  sessionOutput: $("session-output"),
+  builderTableName: $("builder-table-name"),
+  builderColumns: $("builder-columns"),
+  builderSqlPreview: $("builder-sql-preview"),
+  eventsSeverity: $("events-severity")
+};
+
+function normalizeArray(payload, keys) {
+  for (const key of keys) {
+    if (Array.isArray(payload?.[key])) return payload[key];
+    if (Array.isArray(payload?.data?.[key])) return payload.data[key];
+  }
+  if (Array.isArray(payload?.data)) return payload.data;
+  if (Array.isArray(payload)) return payload;
+  return [];
+}
+
+function itemName(item) {
+  return typeof item === "string" ? item : (item.name || item.table || item.database || String(item));
+}
+
+function addLog(type, message) {
+  state.logs.unshift({ time: new Date().toLocaleTimeString(), type, message });
+  state.logs = state.logs.slice(0, 80);
+  renderLogs();
+}
+
+function toast(message, type = "success") {
+  const node = document.createElement("div");
+  node.className = `toast ${type}`;
+  node.textContent = message;
+  el.toastStack.appendChild(node);
+  setTimeout(() => node.remove(), 3200);
+}
+
+function setConnected(value) {
+  state.connected = value;
+  el.status.textContent = value ? "Connected" : "Disconnected";
+  el.statusDot.classList.toggle("online", value);
+  el.metricBackend.textContent = value ? "Online" : "Offline";
+}
+
+function showState(node, icon, title, message, mode = "") {
+  node.className = `state-box ${mode}`;
+  node.innerHTML = `<div class="state-icon">${icon}</div><h3>${title}</h3><p>${message}</p>`;
+}
+
+function setGridVisible(visible) {
+  el.gridShell.classList.toggle("hidden", !visible);
+  el.browseState.classList.toggle("hidden", visible);
+}
+
+function setSchemaVisible(visible) {
+  el.schemaShell.classList.toggle("hidden", !visible);
+  el.schemaState.classList.toggle("hidden", visible);
+}
+
+async function connect() {
+  showState(el.browseState, "●", "Connecting", "Checking the PrismDB WebAdmin API...", "loading");
+  try {
+    const health = await api.health();
+    state.authRequired = !!health.auth_required;
+    if (state.authRequired && !api.token) {
+      const token = prompt("PrismDB WebAdmin admin token:");
+      if (!token) throw new Error("Admin token required");
+      api.setToken(token);
+      await api.login(token);
+    }
+    setConnected(true);
+    addLog("health", "Connected to PrismDB WebAdmin API");
+    toast("Connected to PrismDB");
+    await loadDatabases();
+  } catch (err) {
+    setConnected(false);
+    setGridVisible(false);
+    showState(el.browseState, "!", "Backend unavailable", err.message || "Could not connect to PrismDB.", "error");
+    addLog("error", `Connection failed: ${err.message}`);
+    toast("Backend connection failed", "error");
+  }
+}
+
+async function loadDatabases() {
+  el.tree.innerHTML = `<div class="empty-box">Loading databases...</div>`;
+  try {
+    const payload = await api.databases();
+    state.databases = normalizeArray(payload, ["databases"]);
+    el.metricDatabases.textContent = String(state.databases.length);
+
+    await Promise.all(state.databases.map(async db => {
+      const name = itemName(db);
+      try {
+        const tablesPayload = await api.tables(name);
+        state.tablesByDatabase.set(name, normalizeArray(tablesPayload, ["tables"]));
+      } catch (err) {
+        state.tablesByDatabase.set(name, []);
+        addLog("error", `Failed loading tables for ${name}: ${err.message}`);
+      }
+    }));
+
+    updateTableMetric();
+    renderTree();
+    addLog("databases", `Loaded ${state.databases.length} database(s)`);
+  } catch (err) {
+    if (err.status === 401) {
+      api.setToken("");
+      const token = prompt("PrismDB WebAdmin admin token:");
+      if (token) {
+        api.setToken(token);
+        return loadDatabases();
+      }
+    }
+    el.tree.innerHTML = `<div class="empty-box">Failed to load databases: ${escapeHtml(err.message)}</div>`;
+    addLog("error", `Database load failed: ${err.message}`);
+  }
+}
+
+function updateTableMetric() {
+  let count = 0;
+  for (const list of state.tablesByDatabase.values()) count += list.length;
+  el.metricTables.textContent = String(count);
+}
+
+function renderTree() {
+  const query = el.treeSearch.value.trim().toLowerCase();
+  el.tree.innerHTML = "";
+
+  if (!state.databases.length) {
+    el.tree.innerHTML = `<div class="empty-box">No databases returned by backend.</div>`;
+    return;
+  }
+
+  for (const db of state.databases) {
+    const dbName = itemName(db);
+    const tables = state.tablesByDatabase.get(dbName) || [];
+    const matchingTables = tables.filter(t => itemName(t).toLowerCase().includes(query));
+    const dbMatches = dbName.toLowerCase().includes(query);
+
+    if (query && !dbMatches && !matchingTables.length) continue;
+
+    const dbNode = document.createElement("div");
+    dbNode.className = `db-node ${state.activeDatabase === dbName ? "active" : ""}`;
+    dbNode.innerHTML = `<span class="node-left"><span>▸</span><span class="node-name">${escapeHtml(dbName)}</span></span><span class="node-badge">${tables.length}</span>`;
+    dbNode.onclick = () => selectDatabase(dbName);
+    el.tree.appendChild(dbNode);
+
+    const child = document.createElement("div");
+    child.className = "table-children";
+    const visibleTables = query && !dbMatches ? matchingTables : tables;
+
+    for (const table of visibleTables) {
+      const tableName = itemName(table);
+      const rowCount = typeof table === "object" && table.rows !== undefined ? table.rows : "";
+      const tableNode = document.createElement("div");
+      tableNode.className = `table-node ${state.activeTable === tableName && state.activeDatabase === dbName ? "active" : ""}`;
+      tableNode.innerHTML = `<span class="node-left"><span>▦</span><span class="node-name">${escapeHtml(tableName)}</span></span>${rowCount !== "" ? `<span class="node-badge">${rowCount}</span>` : ""}`;
+      tableNode.onclick = () => selectTable(dbName, tableName);
+      child.appendChild(tableNode);
+    }
+
+    el.tree.appendChild(child);
+  }
+}
+
+async function selectDatabase(dbName) {
+  state.activeDatabase = dbName;
+  state.activeTable = "";
+  state.page = 1;
+  el.pageTitle.textContent = dbName;
+  el.pageSubtitle.textContent = "Database selected. Choose a table to browse rows.";
+  el.browseSubtitle.textContent = "Select a table from this database.";
+  setGridVisible(false);
+  showState(el.browseState, "▦", "No table selected", "Choose a table to load rows from the live PrismDB backend.");
+  setSchemaVisible(false);
+  renderTree();
+}
+
+async function selectTable(dbName, tableName) {
+  state.activeDatabase = dbName;
+  state.activeTable = tableName;
+  state.page = 1;
+  state.sort = "";
+  state.dir = "asc";
+  el.pageTitle.textContent = tableName;
+  el.pageSubtitle.textContent = `${dbName} / ${tableName}`;
+  el.browseSubtitle.textContent = `Live rows from ${dbName}.${tableName}`;
+  el.queryInput.value = `SELECT * FROM ${tableName} LIMIT ${state.pageSize};`;
+  updateLineGutter();
+  renderTree();
+  await Promise.all([loadRows(), loadSchema()]);
+}
+
+async function loadRows() {
+  if (!state.activeTable) return;
+  setGridVisible(false);
+  showState(el.browseState, "●", "Loading rows", `Requesting ${state.activeTable} from PrismDB...`, "loading");
+
+  try {
+    const payload = await api.rows(state.activeTable, {
+      database: state.activeDatabase,
+      page: state.page,
+      pageSize: state.pageSize,
+      sort: state.sort,
+      dir: state.dir,
+      filter: el.gridFilter.value.trim()
+    });
+
+    state.rows = normalizeArray(payload, ["rows", "records"]);
+    renderRows();
+    addLog("rows", `Loaded ${state.rows.length} row(s) from ${state.activeTable}`);
+  } catch (err) {
+    setGridVisible(false);
+    showState(el.browseState, "!", "Rows failed to load", err.message, "error");
+    addLog("error", `Rows failed: ${err.message}`);
+  }
+}
+
+async function loadSchema() {
+  if (!state.activeTable) return;
+  setSchemaVisible(false);
+  showState(el.schemaState, "●", "Loading schema", `Requesting schema for ${state.activeTable}...`, "loading");
+
+  try {
+    const payload = await api.schema(state.activeTable, state.activeDatabase);
+    state.schema = normalizeArray(payload, ["columns", "schema"]);
+    renderSchema();
+    addLog("schema", `Loaded ${state.schema.length} schema field(s) from ${state.activeTable}`);
+  } catch (err) {
+    setSchemaVisible(false);
+    showState(el.schemaState, "!", "Schema failed to load", err.message, "error");
+    addLog("error", `Schema failed: ${err.message}`);
+  }
+}
+
+function renderRows() {
+  if (!state.rows.length) {
+    setGridVisible(false);
+    showState(el.browseState, "∅", "No rows returned", "The backend returned an empty row set.");
+    return;
+  }
+
+  let rows = state.rows;
+  const localFilter = el.gridFilter.value.trim().toLowerCase();
+  if (localFilter) rows = rows.filter(row => JSON.stringify(row).toLowerCase().includes(localFilter));
+
+  const columns = collectColumns(rows);
+  el.rowsTable.innerHTML = `<thead><tr>${columns.map(c => `<th class="sortable" data-col="${escapeAttr(c)}">${escapeHtml(c)} ${state.sort === c ? (state.dir === "asc" ? "↑" : "↓") : ""}</th>`).join("\n")}</tr></thead><tbody>${rows.map((row, idx) => `<tr data-row-index="${idx}">${columns.map(col => `<td title="${escapeAttr(formatCell(row[col]))}">${escapeHtml(formatCell(row[col]))}</td>`).join("\n")}</tr>`).join("\n")}</tbody>`;
+
+  for (const tr of el.rowsTable.querySelectorAll("tbody tr")) {
+    tr.onclick = () => {
+      el.rowsTable.querySelectorAll("tbody tr").forEach(row => row.classList.remove("selected-row"));
+      tr.classList.add("selected-row");
+      openInspector(rows[Number(tr.dataset.rowIndex)]);
+    };
+  }
+
+  for (const th of el.rowsTable.querySelectorAll("th.sortable")) {
+    th.onclick = () => {
+      const col = th.dataset.col;
+      if (state.sort === col) state.dir = state.dir === "asc" ? "desc" : "asc";
+      else { state.sort = col; state.dir = "asc"; }
+      loadRows();
+    };
+  }
+
+  el.gridCount.textContent = `${rows.length} visible row(s)`;
+  el.gridSource.textContent = `${state.activeDatabase}.${state.activeTable}`;
+  el.pageLabel.textContent = `Page ${state.page}`;
+  setGridVisible(true);
+}
+
+function renderSchema() {
+  if (!state.schema.length) {
+    setSchemaVisible(false);
+    showState(el.schemaState, "∅", "No schema returned", "The backend returned no schema fields.");
+    return;
+  }
+
+  const columns = collectColumns(state.schema);
+  el.schemaTable.innerHTML = `<thead><tr>${columns.map(c => `<th>${escapeHtml(c)}</th>`).join("\n")}</tr></thead><tbody>${state.schema.map(row => `<tr>${columns.map(col => `<td>${escapeHtml(formatCell(row[col]))}</td>`).join("\n")}</tr>`).join("\n")}</tbody>`;
+  setSchemaVisible(true);
+}
+
+
+function renderQueryTable(payload) {
+  const rows = normalizeArray(payload, ["rows", "records"]);
+  if (!rows.length) {
+    el.queryTableShell.classList.add("hidden");
+    return;
+  }
+  const columns = collectColumns(rows);
+  el.queryTable.innerHTML = `<thead><tr>${columns.map(c => `<th>${escapeHtml(c)}</th>`).join("\n")}</tr></thead><tbody>${rows.map(row => `<tr>${columns.map(col => `<td>${escapeHtml(formatCell(row[col]))}</td>`).join("\n")}</tr>`).join("\n")}</tbody>`;
+  el.queryTableShell.classList.remove("hidden");
+}
+
+
+function downloadText(filename, text, type = "text/plain") {
+  const blob = new Blob([text], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function rowsToCsv(rows) {
+  if (!rows.length) return "";
+  const cols = collectColumns(rows);
+  const cell = value => `"${formatCell(value).replaceAll('"', '""')}"`;
+  return [cols.map(cell).join(","), ...rows.map(row => cols.map(col => cell(row[col])).join(","))].join("\n");
+}
+
+function saveCurrentQuery(favorite = false) {
+  const sql = el.queryInput.value.trim();
+  if (!sql) return toast("No SQL to save", "error");
+  const name = (el.savedQueryName.value.trim() || sql.split(/\s+/).slice(0, 5).join(" ")).slice(0, 80);
+  const existing = state.savedQueries.find(q => q.name === name);
+  if (existing) { existing.sql = sql; existing.favorite = existing.favorite || favorite; existing.updated = new Date().toISOString(); }
+  else state.savedQueries.unshift({ name, sql, favorite, updated: new Date().toISOString() });
+  state.savedQueries = state.savedQueries.slice(0, 100);
+  localStorage.setItem("prismdb-saved-queries", JSON.stringify(state.savedQueries));
+  renderSavedQueries();
+  toast(favorite ? "Favorite query saved" : "Query saved");
+}
+
+function renderSavedQueries() {
+  if (!el.savedQueryList) return;
+  const q = (el.savedQueryFilter?.value || "").toLowerCase();
+  const rows = state.savedQueries.filter(item => !q || `${item.name} ${item.sql}`.toLowerCase().includes(q));
+  el.savedQueryList.innerHTML = rows.length ? rows.map((item, i) => `
+    <div class="saved-query-item">
+      <div><strong>${item.favorite ? "★ " : ""}${escapeHtml(item.name)}</strong><br><span>${escapeHtml(item.sql.slice(0, 120))}</span></div>
+      <div class="toolbar-split"><button class="secondary" data-load-saved="${i}">Load</button><button class="secondary" data-delete-saved="${i}">Delete</button></div>
+    </div>`).join("\n") : `<div class="empty-box">No saved queries yet.</div>`;
+  [...el.savedQueryList.querySelectorAll("[data-load-saved]")].forEach(btn => btn.onclick = () => { const item = rows[Number(btn.dataset.loadSaved)]; el.queryInput.value = item.sql; updateLineGutter(); updateSqlWarning(); switchTab("sql"); });
+  [...el.savedQueryList.querySelectorAll("[data-delete-saved]")].forEach(btn => btn.onclick = () => { const item = rows[Number(btn.dataset.deleteSaved)]; state.savedQueries = state.savedQueries.filter(q => q !== item); localStorage.setItem("prismdb-saved-queries", JSON.stringify(state.savedQueries)); renderSavedQueries(); });
+}
+
+function addBuilderColumn(name = "", type = "TEXT", primary = false, notNull = false) {
+  const row = document.createElement("div");
+  row.className = "builder-row";
+  row.innerHTML = `<input class="builder-col-name" placeholder="column" value="${escapeAttr(name)}"><select class="builder-col-type"><option>INT</option><option>TEXT</option><option>REAL</option><option>BOOL</option><option>BLOB</option></select><select class="builder-col-primary"><option value="false">Normal</option><option value="true">Primary</option></select><select class="builder-col-null"><option value="false">Nullable</option><option value="true">Not Null</option></select><button class="secondary" type="button">×</button>`;
+  row.querySelector(".builder-col-type").value = type;
+  row.querySelector(".builder-col-primary").value = String(primary);
+  row.querySelector(".builder-col-null").value = String(notNull);
+  row.querySelector("button").onclick = () => { row.remove(); generateBuilderSql(); };
+  for (const input of row.querySelectorAll("input,select")) input.oninput = generateBuilderSql;
+  el.builderColumns.appendChild(row);
+  generateBuilderSql();
+}
+
+function generateBuilderSql() {
+  if (!el.builderSqlPreview) return "";
+  const table = (el.builderTableName.value.trim() || "new_table").replace(/[^a-zA-Z0-9_-]/g, "");
+  const defs = [...el.builderColumns.querySelectorAll(".builder-row")].map(row => {
+    const name = row.querySelector(".builder-col-name").value.trim().replace(/[^a-zA-Z0-9_-]/g, "");
+    const type = row.querySelector(".builder-col-type").value;
+    const primary = row.querySelector(".builder-col-primary").value === "true";
+    const notNull = row.querySelector(".builder-col-null").value === "true";
+    if (!name) return "";
+    return `  ${name} ${type}${primary ? " PRIMARY KEY" : ""}${notNull ? " NOT NULL" : ""}`;
+  }).filter(Boolean);
+  const sql = `CREATE TABLE ${table} (\n${defs.length ? defs.join(",\n") : "  id INT PRIMARY KEY"}\n);`;
+  el.builderSqlPreview.textContent = sql;
+  return sql;
+}
+
+async function createFromBuilder() {
+  const sql = generateBuilderSql();
+  el.createTableSql.value = sql;
+  await createTableFromManage();
+}
+
+async function runSqlAction(kind) {
+  const sql = el.queryInput.value.trim();
+  if (!sql) return;
+  const started = performance.now();
+  el.queryTiming.textContent = kind === "run" ? "Executing..." : "Planning...";
+  el.queryResults.textContent = "";
+  el.queryTableShell.classList.add("hidden");
+  try {
+    const payload = kind === "explain" ? await api.explain(sql) : kind === "analyze" ? await api.explainAnalyze(sql) : await api.query(sql);
+    const ms = payload.__request_ms || (performance.now() - started);
+    el.queryTiming.textContent = `${ms.toFixed(2)} ms`;
+    el.metricQuery.textContent = `${ms.toFixed(1)} ms`;
+    renderQueryTable(payload);
+    el.queryResults.textContent = JSON.stringify(payload, null, 2);
+    state.queryHistory.unshift({ sql, kind, ms, time: new Date().toLocaleTimeString() });
+    state.queryHistory = state.queryHistory.slice(0, 25);
+    localStorage.setItem("prismdb-query-history", JSON.stringify(state.queryHistory));
+    addLog("query", `${kind} completed in ${ms.toFixed(2)} ms`);
+    toast(kind === "run" ? "Query executed" : "Plan generated");
+  } catch (err) {
+    el.queryTiming.textContent = "Failed";
+    el.queryResults.textContent = err.payload ? JSON.stringify(err.payload, null, 2) : err.message;
+    addLog("error", `SQL action failed: ${err.message}`);
+    toast("SQL action failed", "error");
+  }
+}
+
+async function runQuery() {
+  const sql = el.queryInput.value.trim();
+  if (!sql) return;
+  const warning = detectDangerousSql(sql);
+  if (warning && !confirm(`${warning}
+
+Run query anyway?`)) return;
+  return runSqlAction("run");
+}
+
+function switchTab(tab) {
+  document.querySelectorAll(".tab").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
+  document.querySelectorAll(".view").forEach(view => view.classList.remove("active"));
+  $(`view-${tab}`).classList.add("active");
+}
+
+function renderLogs() {
+  if (!state.logs.length) {
+    el.logList.innerHTML = `<div class="empty-box">No activity yet.</div>`;
+    return;
+  }
+  el.logList.innerHTML = state.logs.map(log => `<div class="log-item"><span>${escapeHtml(log.time)}</span><span>${escapeHtml(log.type)}</span><span class="log-msg">${escapeHtml(log.message)}</span></div>`).join("\n");
+}
+
+function collectColumns(rows) {
+  const set = new Set();
+  for (const row of rows) if (row && typeof row === "object" && !Array.isArray(row)) Object.keys(row).forEach(k => set.add(k));
+  return [...set];
+}
+
+function formatCell(value) {
+  if (value === null || value === undefined) return "NULL";
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+
+function escapeAttr(value) {
+  return escapeHtml(value).replace(/`/g, "&#96;");
+}
+
+function updateLineGutter() {
+  const lines = el.queryInput.value.split("\n").length || 1;
+  el.lineGutter.textContent = Array.from({ length: lines }, (_, i) => i + 1).join("\n");
+}
+
+
+function applyPreferences() {
+  document.body.classList.toggle("light", state.theme === "light");
+  document.body.classList.toggle("compact", state.density === "compact");
+}
+
+function toggleTheme() {
+  state.theme = state.theme === "light" ? "dark" : "light";
+  localStorage.setItem("prismdb-webadmin-theme", state.theme);
+  applyPreferences();
+  toast(`${state.theme === "light" ? "Light" : "Dark"} theme enabled`);
+}
+
+function toggleDensity() {
+  state.density = state.density === "compact" ? "comfortable" : "compact";
+  localStorage.setItem("prismdb-webadmin-density", state.density);
+  applyPreferences();
+  toast(`${state.density} density enabled`);
+}
+
+function detectDangerousSql(sql) {
+  const normalized = sql.replace(/\s+/g, " ").trim().toLowerCase();
+  if (!normalized) return "";
+  if (/\bdrop\b|\btruncate\b/.test(normalized)) return "High-risk SQL detected. Review carefully before executing.";
+  if (/\bdelete\s+from\b/.test(normalized) && !/\bwhere\b/.test(normalized)) return "DELETE without WHERE detected.";
+  if (/\bupdate\b/.test(normalized) && !/\bwhere\b/.test(normalized)) return "UPDATE without WHERE detected.";
+  return "";
+}
+
+function updateSqlWarning() {
+  const warning = detectDangerousSql(el.queryInput.value);
+  el.sqlWarning.textContent = warning;
+  el.sqlWarning.classList.toggle("hidden", !warning);
+}
+
+function formatQuery() {
+  const keywords = ["select","from","where","and","or","order by","group by","limit","insert into","values","update","set","delete from"];
+  let sql = el.queryInput.value.trim();
+  for (const kw of keywords) {
+    const re = new RegExp("\\b" + kw.replace(" ", "\\s+") + "\\b", "ig");
+    sql = sql.replace(re, kw.toUpperCase());
+  }
+  sql = sql.replace(/\s+FROM\s+/g, "\nFROM ")
+           .replace(/\s+WHERE\s+/g, "\nWHERE ")
+           .replace(/\s+ORDER BY\s+/g, "\nORDER BY ")
+           .replace(/\s+GROUP BY\s+/g, "\nGROUP BY ")
+           .replace(/\s+LIMIT\s+/g, "\nLIMIT ");
+  el.queryInput.value = sql;
+  updateLineGutter();
+  updateSqlWarning();
+}
+
+function openInspector(row) {
+  state.selectedRow = row;
+  el.inspector.classList.add("open");
+  el.inspectorSubtitle.textContent = state.activeTable ? `${state.activeDatabase}.${state.activeTable}` : "Selected row";
+  const columns = Object.keys(row || {});
+  el.inspectorBody.innerHTML = columns.length ? columns.map(col => `
+    <div class="inspector-row">
+      <div class="inspector-key">${escapeHtml(col)}</div>
+      <div class="inspector-value">${escapeHtml(formatCell(row[col]))}</div>
+    </div>
+  `).join("\n") : `<div class="empty-box">No row values.</div>`;
+}
+
+function closeInspector() {
+  el.inspector.classList.remove("open");
+}
+
+async function copyText(text, label) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(`${label} copied`);
+  } catch {
+    toast("Clipboard unavailable", "error");
+  }
+}
+
+function rowToInsertSql(row) {
+  if (!row || !state.activeTable) return "";
+  const cols = Object.keys(row);
+  const vals = cols.map(c => {
+    const value = row[c];
+    if (value === null || value === undefined || value === "NULL") return "NULL";
+    if (typeof value === "number") return String(value);
+    return "'" + String(value).replaceAll("'", "''") + "'";
+  });
+  return `INSERT INTO ${state.activeTable} (${cols.join(", ")}) VALUES (${vals.join(", ")});`;
+}
+
+function buildCommands() {
+  const commands = [
+    { title: "Refresh", hint: "Reload current view", action: () => state.activeTable ? loadRows() : loadDatabases() },
+    { title: "Open Browse", hint: "Switch to Browse tab", action: () => switchTab("browse") },
+    { title: "Open Structure", hint: "Switch to Structure tab", action: () => switchTab("structure") },
+    { title: "Open SQL", hint: "Switch to SQL tab", action: () => switchTab("sql") },
+    { title: "Open Manage", hint: "Switch to Manage tab", action: () => switchTab("manage") },
+    { title: "Open Monitor", hint: "Switch to Monitor tab", action: () => switchTab("monitor") },
+    { title: "Open MySQL Gap", hint: "View compatibility readiness", action: () => switchTab("mysql") },
+    { title: "Open Backup", hint: "Switch to Backup tab", action: () => switchTab("backup") },
+    { title: "Open Indexes", hint: "Switch to Indexes tab", action: () => switchTab("indexes") },
+    { title: "Open Schema", hint: "Switch to Schema tab", action: () => switchTab("schema-admin") },
+    { title: "Open Config", hint: "Switch to Config tab", action: () => switchTab("config") },
+    { title: "Open Events", hint: "Switch to Events tab", action: () => switchTab("events") },
+    { title: "Open Admin", hint: "Switch to Admin tab", action: () => switchTab("admin") },
+    { title: "Open Logs", hint: "Switch to Logs tab", action: () => switchTab("logs") },
+    { title: "Toggle Theme", hint: "Switch light/dark", action: toggleTheme },
+    { title: "Toggle Density", hint: "Switch compact/comfortable", action: toggleDensity },
+    { title: "Clear Admin Token", hint: "Forget saved WebAdmin token", action: () => { api.setToken(""); toast("Admin token cleared"); } }
+  ];
+
+  for (const [db, tables] of state.tablesByDatabase.entries()) {
+    for (const table of tables) {
+      const name = itemName(table);
+      commands.push({ title: `Open ${name}`, hint: db, action: () => selectTable(db, name) });
+    }
+  }
+
+  return commands;
+}
+
+function openCommandPalette() {
+  el.commandPalette.classList.remove("hidden");
+  el.commandInput.value = "";
+  renderCommands();
+  setTimeout(() => el.commandInput.focus(), 0);
+}
+
+function closeCommandPalette() {
+  el.commandPalette.classList.add("hidden");
+}
+
+function renderCommands() {
+  const q = el.commandInput.value.trim().toLowerCase();
+  const commands = buildCommands().filter(cmd => !q || `${cmd.title} ${cmd.hint}`.toLowerCase().includes(q)).slice(0, 30);
+  el.commandList.innerHTML = commands.map((cmd, i) => `
+    <div class="command-item" data-i="${i}">
+      <div>
+        <div class="command-title">${escapeHtml(cmd.title)}</div>
+        <div class="command-hint">${escapeHtml(cmd.hint)}</div>
+      </div>
+      <div class="command-hint">Enter</div>
+    </div>
+  `).join("\n") || `<div class="empty-box">No commands found.</div>`;
+
+  [...el.commandList.querySelectorAll(".command-item")].forEach((node, i) => {
+    node.onclick = () => {
+      commands[i].action();
+      closeCommandPalette();
+    };
+  });
+}
+
+
+async function loadMysqlCompat() {
+  try {
+    const [payload, suite, integration] = await Promise.all([api.mysqlCompat(), api.mysqlCompatSuite(), api.mysqlIntegration()]);
+    const areas = payload.areas || [];
+    const suiteAreas = suite.score?.areas || [];
+    const cases = suite.cases || [];
+    el.mysqlOverall.textContent = `${suite.score?.overall_percent ?? payload.overall_percent ?? "—"}%`;
+    el.mysqlTarget.textContent = payload.target || suite.target || "—";
+    const strongest = [...suiteAreas].sort((a, b) => (b.percent || 0) - (a.percent || 0))[0] || [...areas].sort((a, b) => (b.percent || 0) - (a.percent || 0))[0];
+    const weakest = [...suiteAreas].sort((a, b) => (a.percent || 0) - (b.percent || 0))[0] || [...areas].sort((a, b) => (a.percent || 0) - (b.percent || 0))[0];
+    el.mysqlStrongest.textContent = strongest ? strongest.area : "—";
+    el.mysqlGap.textContent = weakest ? weakest.area : "—";
+    el.mysqlTable.innerHTML = `<thead><tr><th>Area</th><th>Readiness</th><th>Cases</th><th>Runnable</th><th>Blocked</th><th>Planned</th></tr></thead><tbody>${suiteAreas.map(area => `<tr><td>${escapeHtml(area.area)}</td><td>${escapeHtml(area.percent)}%</td><td>${escapeHtml(area.cases)}</td><td>${escapeHtml(area.runnable)}</td><td>${escapeHtml(area.blocked)}</td><td>${escapeHtml(area.planned)}</td></tr>`).join("\n")}</tbody>`;
+    el.mysqlSuiteTable.innerHTML = `<thead><tr><th>ID</th><th>Area</th><th>Feature</th><th>Priority</th><th>Status</th><th>Mode</th><th>Target</th></tr></thead><tbody>${cases.map(c => `<tr><td>${escapeHtml(c.id)}</td><td>${escapeHtml(c.area)}</td><td>${escapeHtml(c.feature)}</td><td>${escapeHtml(c.priority)}</td><td>${escapeHtml(c.status)}</td><td>${escapeHtml(c.mode || "—")}</td><td>${escapeHtml(c.prismdb_target || c.notes || "")}</td></tr>`).join("\n")}</tbody>`;
+    const targets = integration.targets || [];
+    el.mysqlIntegrationTable.innerHTML = `<thead><tr><th>Target</th><th>Status</th><th>Artifact</th><th>Notes</th></tr></thead><tbody>${targets.map(t => `<tr><td>${escapeHtml(t.name)}</td><td>${escapeHtml(t.status)}</td><td>${escapeHtml(t.binary || t.script || t.ui || "—")}</td><td>${escapeHtml(t.notes || "")}</td></tr>`).join("\n")}</tbody>`;
+    el.mysqlIntegrationLabel.textContent = integration.profile || "Loaded";
+    el.mysqlWizardOutput.textContent = (integration.migration_wizard?.commands || []).join("\n");
+    el.mysqlOutput.textContent = (suite.recommended_order || payload.recommended_order || []).map((item, i) => `${i + 1}. ${item}`).join("\n") || JSON.stringify(suite, null, 2);
+    el.mysqlLabel.textContent = payload.profile || "Loaded";
+    el.mysqlSuiteLabel.textContent = `${suite.suite || "suite"} / ${cases.length} cases`;
+    addLog("mysql", "Loaded MySQL readiness tracker and compatibility suite");
+  } catch (err) {
+    el.mysqlLabel.textContent = "Failed";
+    el.mysqlSuiteLabel.textContent = "Failed";
+    el.mysqlIntegrationLabel.textContent = "Failed";
+    el.mysqlOutput.textContent = err.message;
+    addLog("error", `MySQL readiness failed: ${err.message}`);
+  }
+}
+
+function buildMysqlWizardCommand() {
+  const host = $("mysql-wizard-host")?.value || "127.0.0.1";
+  const port = $("mysql-wizard-port")?.value || "3307";
+  const db = $("mysql-wizard-db")?.value || "prismdb";
+  const mode = $("mysql-wizard-mode")?.value || "export";
+  let command = "";
+  if (mode === "export") command = `prismdb-mysql-tool export --database ${db} --format sql --output ${db}.sql`;
+  else if (mode === "import") command = `prismdb-mysql-tool import --database ${db} --input ${db}.sql --dry-run`;
+  else if (mode === "bridge") command = `prismdb-mysql-bridge --mysql-dsn mysql://user:pass@${host}:3306/${db} --direction pull --live`;
+  else command = `prismdb-mysql-tool binlog-follow-once --file data/mysql-binlog.checkpoint --database ${db}`;
+  el.mysqlWizardOutput.textContent = command;
+  copyText(command, "MySQL command");
+}
+
+async function loadMetrics() {
+  try {
+    const payload = await api.metrics();
+    el.metricsJson.textContent = JSON.stringify(payload, null, 2);
+    const data = payload.data || payload.metrics || payload;
+    el.metricReads.textContent = data.reads_per_sec ?? data.reads ?? "—";
+    el.metricWrites.textContent = data.writes_per_sec ?? data.writes ?? "—";
+    el.metricLatency.textContent = data.latency_ms ? `${data.latency_ms} ms` : (data.query_ms ? `${data.query_ms} ms` : "—");
+    el.metricStorage.textContent = data.storage_size || data.storage || "—";
+    addLog("metrics", "Loaded live backend metrics");
+    await loadOps();
+  } catch (err) {
+    el.metricsJson.textContent = err.message;
+    addLog("error", `Metrics failed: ${err.message}`);
+  }
+}
+
+
+async function createTableFromManage() {
+  try {
+    const payload = await api.createTable(el.createTableSql.value.trim());
+    el.queryResults.textContent = JSON.stringify(payload, null, 2);
+    await loadDatabases();
+    addLog("manage", "Create table request completed");
+    toast("Create table completed");
+  } catch (err) { toast("Create table failed", "error"); addLog("error", err.message); }
+}
+
+async function dropTableFromManage() {
+  const table = el.dropTableName.value.trim() || state.activeTable;
+  if (!table) return toast("Enter or select a table first", "error");
+  if (!confirm(`Drop table ${table}?`)) return;
+  try {
+    const payload = await api.dropTable(table);
+    el.queryResults.textContent = JSON.stringify(payload, null, 2);
+    state.activeTable = "";
+    await loadDatabases();
+    addLog("manage", `Drop table request completed for ${table}`);
+    toast("Drop table completed");
+  } catch (err) { toast("Drop table failed", "error"); addLog("error", err.message); }
+}
+
+async function importSqlFromManage() {
+  try {
+    const payload = await api.importSql(el.importSql.value.trim());
+    el.queryResults.textContent = JSON.stringify(payload, null, 2);
+    await loadDatabases();
+    addLog("manage", "Import SQL batch completed");
+    toast("Import completed");
+  } catch (err) { toast("Import failed", "error"); addLog("error", err.message); }
+}
+
+async function exportSqlFromManage() {
+  try {
+    const payload = await api.exportSql(state.activeTable || "");
+    el.exportSqlOutput.textContent = payload.sql || JSON.stringify(payload, null, 2);
+    addLog("manage", "Export SQL generated");
+    toast("Export generated");
+  } catch (err) { toast("Export failed", "error"); addLog("error", err.message); }
+}
+
+async function loadOps() {
+  try {
+    const payload = await api.ops();
+    el.opsWal.textContent = payload.wal || "";
+    el.opsBackup.textContent = [payload.backup, payload.backup_restore, payload.pitr].filter(Boolean).join("\n\n");
+    el.opsReplication.textContent = payload.replication || "";
+    el.opsRelease.textContent = payload.release_gate || "";
+  } catch (err) {
+    addLog("error", `Ops failed: ${err.message}`);
+  }
+}
+
+
+$("explain-query-btn").onclick = () => runSqlAction("explain");
+$("explain-analyze-query-btn").onclick = () => runSqlAction("analyze");
+$("create-table-btn").onclick = createTableFromManage;
+$("drop-table-btn").onclick = dropTableFromManage;
+$("import-sql-btn").onclick = importSqlFromManage;
+$("export-sql-btn").onclick = exportSqlFromManage;
+
+async function runBackupAction(kind) {
+  const path = el.backupPath.value.trim();
+  if (!path) { toast("Backup path required", "error"); return; }
+  el.backupStatusLabel.textContent = "Running...";
+  try {
+    let payload;
+    if (kind === "full") payload = await api.backup(path, false);
+    else if (kind === "incremental") payload = await api.backup(path, true);
+    else if (kind === "verify") payload = await api.backupVerify(path);
+    else if (kind === "dry-run") payload = await api.restoreDryRun(path);
+    else payload = await api.restorePlan(path);
+    el.backupOutput.textContent = JSON.stringify(payload, null, 2);
+    el.backupStatusLabel.textContent = "Done";
+    addLog("backup", `${kind} completed for ${path}`);
+    toast("Backup action completed");
+  } catch (err) {
+    el.backupOutput.textContent = err.payload ? JSON.stringify(err.payload, null, 2) : err.message;
+    el.backupStatusLabel.textContent = "Failed";
+    addLog("error", `Backup action failed: ${err.message}`);
+    toast("Backup action failed", "error");
+  }
+}
+
+async function loadIndexes() {
+  el.indexStatusLabel.textContent = "Loading...";
+  try {
+    const table = el.indexTable.value.trim();
+    const payload = await api.indexes(table);
+    el.indexesOutput.textContent = JSON.stringify(payload, null, 2);
+    el.indexStatusLabel.textContent = "Loaded";
+    addLog("indexes", "Loaded index status");
+  } catch (err) {
+    el.indexesOutput.textContent = err.payload ? JSON.stringify(err.payload, null, 2) : err.message;
+    el.indexStatusLabel.textContent = "Failed";
+    addLog("error", `Index status failed: ${err.message}`);
+  }
+}
+
+async function createIndexFromUi() {
+  try {
+    const payload = await api.createIndex({
+      name: el.indexName.value.trim(),
+      table: el.indexTable.value.trim(),
+      column: el.indexColumn.value.trim(),
+      unique: el.indexUnique.value === "true"
+    });
+    el.indexesOutput.textContent = JSON.stringify(payload, null, 2);
+    toast("Index created");
+    await loadIndexes();
+  } catch (err) {
+    el.indexesOutput.textContent = err.payload ? JSON.stringify(err.payload, null, 2) : err.message;
+    toast("Create index failed", "error");
+  }
+}
+
+async function dropIndexFromUi() {
+  const name = el.indexName.value.trim();
+  const table = el.indexTable.value.trim();
+  if (!name || !table) { toast("Index name and table are required", "error"); return; }
+  if (!confirm(`Drop index ${name} on ${table}?`)) return;
+  try {
+    const payload = await api.dropIndex({ name, table, column: el.indexColumn.value.trim() });
+    el.indexesOutput.textContent = JSON.stringify(payload, null, 2);
+    toast("Index dropped");
+    await loadIndexes();
+  } catch (err) {
+    el.indexesOutput.textContent = err.payload ? JSON.stringify(err.payload, null, 2) : err.message;
+    toast("Drop index failed", "error");
+  }
+}
+
+
+async function runSchemaAction(kind) {
+  try {
+    let payload;
+    if (kind === "add-column") {
+      payload = await api.addColumn({ table: el.schemaTableName.value.trim(), column: el.schemaColumnName.value.trim(), type: el.schemaColumnType.value.trim() });
+    } else if (kind === "drop-column") {
+      if (!confirm("Drop this column?")) return;
+      payload = await api.dropColumn({ table: el.schemaTableName.value.trim(), column: el.schemaColumnName.value.trim() });
+    } else if (kind === "rename-table") {
+      payload = await api.renameTable({ old_table: el.schemaOldTable.value.trim(), new_table: el.schemaNewTable.value.trim() });
+    } else if (kind === "truncate-table") {
+      const table = el.schemaTableName.value.trim() || state.activeTable;
+      if (!table || !confirm(`Delete all rows from ${table}?`)) return;
+      payload = await api.truncateTable(table);
+    }
+    el.schemaActionLabel.textContent = "Complete";
+    el.schemaActionOutput.textContent = JSON.stringify(payload, null, 2);
+    addLog("schema", `${kind} completed`);
+    await loadDatabases();
+  } catch (err) {
+    el.schemaActionLabel.textContent = "Failed";
+    el.schemaActionOutput.textContent = err.payload ? JSON.stringify(err.payload, null, 2) : err.message;
+    addLog("error", `Schema action failed: ${err.message}`);
+  }
+}
+
+async function loadConfig() {
+  try {
+    const payload = await api.config();
+    el.configLabel.textContent = "Loaded";
+    el.configOutput.textContent = JSON.stringify(payload, null, 2);
+    addLog("config", "Loaded effective WebAdmin config");
+  } catch (err) {
+    el.configLabel.textContent = "Failed";
+    el.configOutput.textContent = err.message;
+  }
+}
+
+async function validateConfigText() {
+  try {
+    const payload = await api.validateConfig(el.configInput.value);
+    el.configLabel.textContent = payload.valid ? "Valid" : "Invalid";
+    el.configOutput.textContent = JSON.stringify(payload, null, 2);
+  } catch (err) {
+    el.configLabel.textContent = "Failed";
+    el.configOutput.textContent = err.message;
+  }
+}
+
+async function loadEvents() {
+  try {
+    const payload = await api.events();
+    state.lastEvents = payload.events || [];
+    const filter = (el.eventsFilter.value || "").toLowerCase();
+    const severity = el.eventsSeverity?.value || "";
+    const events = state.lastEvents.filter(ev => (!severity || String(ev.severity || "info") === severity) && (!filter || JSON.stringify(ev).toLowerCase().includes(filter)));
+    el.eventsList.innerHTML = events.length ? events.map((ev, i) => `<div class="log-item"><span>${escapeHtml(ev.source || "backend")}</span><span>${escapeHtml(ev.severity || "info")}</span><span class="log-msg">${escapeHtml(ev.message || "")} <button class="secondary" data-copy-event="${i}" style="float:right">Copy</button></span></div>`).join("\n") : `<div class="empty-box">No events returned.</div>`;
+    [...el.eventsList.querySelectorAll("[data-copy-event]")].forEach(btn => btn.onclick = () => copyText(JSON.stringify(events[Number(btn.dataset.copyEvent)], null, 2), "Event JSON"));
+    addLog("events", `Loaded ${events.length} event(s)`);
+  } catch (err) {
+    el.eventsList.innerHTML = `<div class="empty-box">${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function toggleLiveEvents() {
+  if (state.eventLiveTimer) {
+    clearInterval(state.eventLiveTimer);
+    state.eventLiveTimer = null;
+    $("live-events-btn").textContent = "Live Refresh Off";
+    return;
+  }
+  state.eventLiveTimer = setInterval(loadEvents, 5000);
+  $("live-events-btn").textContent = "Live Refresh On";
+  loadEvents();
+}
+
+async function loadSession() {
+  try {
+    const payload = await api.session();
+    el.sessionOutput.textContent = JSON.stringify(payload, null, 2);
+    el.adminAuthRequired.textContent = payload.auth_required ? "Yes" : "No";
+    el.adminSession.textContent = payload.authenticated ? "Active" : "Local";
+    el.adminRole.textContent = payload.role || "Admin";
+    addLog("session", "Loaded WebAdmin session status");
+  } catch (err) {
+    el.sessionOutput.textContent = err.payload ? JSON.stringify(err.payload, null, 2) : err.message;
+    el.adminSession.textContent = "Unknown";
+  }
+}
+
+function logout() {
+  localStorage.removeItem("prismdb-webadmin-token");
+  api.token = "";
+  setConnected(false);
+  toast("Logged out");
+  loadSession();
+}
+
+$("connect-btn").onclick = connect;
+$("refresh-tree-btn").onclick = loadDatabases;
+$("refresh-btn").onclick = () => state.activeTable ? loadRows() : loadDatabases();
+$("reload-rows-btn").onclick = loadRows;
+$("reload-schema-btn").onclick = loadSchema;
+$("run-query-btn").onclick = runQuery;
+$("prev-page-btn").onclick = () => { if (state.page > 1) { state.page--; loadRows(); } };
+$("next-page-btn").onclick = () => { state.page++; loadRows(); };
+$("clear-log-btn").onclick = () => { state.logs = []; renderLogs(); };
+$("command-btn").onclick = openCommandPalette;
+$("theme-btn").onclick = toggleTheme;
+$("density-btn").onclick = toggleDensity;
+$("close-inspector-btn").onclick = closeInspector;
+$("copy-row-json-btn").onclick = () => state.selectedRow && copyText(JSON.stringify(state.selectedRow, null, 2), "Row JSON");
+$("copy-row-sql-btn").onclick = () => state.selectedRow && copyText(rowToInsertSql(state.selectedRow), "Row SQL");
+$("close-command-btn").onclick = closeCommandPalette;
+$("format-query-btn").onclick = formatQuery;
+$("clear-query-btn").onclick = () => { el.queryInput.value = ""; updateLineGutter(); updateSqlWarning(); };
+$("copy-query-btn").onclick = () => copyText(el.queryInput.value, "SQL");
+$("query-history-btn").onclick = () => {
+  el.queryResults.textContent = JSON.stringify(state.queryHistory, null, 2);
+  switchTab("sql");
+};
+$("save-query-btn").onclick = () => saveCurrentQuery(false);
+$("favorite-query-btn").onclick = () => saveCurrentQuery(true);
+$("export-query-csv-btn").onclick = () => downloadText("prismdb-query-results.csv", rowsToCsv(state.lastQueryRows), "text/csv");
+$("export-query-json-btn").onclick = () => downloadText("prismdb-query-results.json", JSON.stringify(state.lastQueryRows, null, 2), "application/json");
+$("reload-mysql-btn").onclick = loadMysqlCompat;
+$("mysql-wizard-build-btn").onclick = buildMysqlWizardCommand;
+$("reload-metrics-btn").onclick = loadMetrics;
+$("create-backup-btn").onclick = () => runBackupAction("full");
+$("create-incremental-btn").onclick = () => runBackupAction("incremental");
+$("verify-backup-btn").onclick = () => runBackupAction("verify");
+$("restore-dry-run-btn").onclick = () => runBackupAction("dry-run");
+$("restore-plan-btn").onclick = () => runBackupAction("plan");
+$("reload-indexes-btn").onclick = loadIndexes;
+$("create-index-btn").onclick = createIndexFromUi;
+$("drop-index-btn").onclick = dropIndexFromUi;
+$("schema-add-column-btn").onclick = () => runSchemaAction("add-column");
+$("schema-drop-column-btn").onclick = () => runSchemaAction("drop-column");
+$("schema-rename-table-btn").onclick = () => runSchemaAction("rename-table");
+$("schema-truncate-table-btn").onclick = () => runSchemaAction("truncate-table");
+$("builder-add-column-btn").onclick = () => addBuilderColumn();
+$("builder-generate-btn").onclick = generateBuilderSql;
+$("builder-create-btn").onclick = createFromBuilder;
+$("reload-config-btn").onclick = loadConfig;
+$("validate-config-btn").onclick = validateConfigText;
+$("reload-events-btn").onclick = loadEvents;
+el.eventsFilter.oninput = loadEvents;
+el.eventsSeverity.onchange = loadEvents;
+$("copy-events-btn").onclick = () => copyText(JSON.stringify(state.lastEvents, null, 2), "Events JSON");
+$("export-events-btn").onclick = () => downloadText("prismdb-webadmin-events.json", JSON.stringify(state.lastEvents, null, 2), "application/json");
+$("live-events-btn").onclick = toggleLiveEvents;
+el.savedQueryFilter.oninput = renderSavedQueries;
+$("reload-session-btn").onclick = loadSession;
+$("logout-btn").onclick = logout;
+el.pageSize.onchange = () => { state.pageSize = Number(el.pageSize.value); state.page = 1; if (state.activeTable) loadRows(); };
+el.gridFilter.onchange = () => { state.page = 1; if (state.activeTable) loadRows(); else renderRows(); };
+el.treeSearch.oninput = renderTree;
+el.queryInput.oninput = () => { updateLineGutter(); updateSqlWarning(); };
+el.commandInput.oninput = renderCommands;
+el.queryInput.onkeydown = event => {
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+    event.preventDefault();
+    runQuery();
+  }
+};
+document.querySelectorAll(".tab").forEach(btn => btn.onclick = () => switchTab(btn.dataset.tab));
+document.addEventListener("keydown", event => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    openCommandPalette();
+  }
+  if (event.key === "Escape") {
+    closeCommandPalette();
+    closeInspector();
+  }
+});
+
+applyPreferences();
+renderLogs();
+renderSavedQueries();
+addBuilderColumn("id", "INT", true, true);
+addBuilderColumn("name", "TEXT", false, false);
+updateLineGutter();
+updateSqlWarning();
+loadSession();
+connect();
+
+</script>
+</body>
+</html>

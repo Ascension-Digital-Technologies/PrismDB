@@ -1,0 +1,12 @@
+table users { id int primary; email string index; tier string; }
+table orders { id int primary; user_id int index; total int; }
+insert users { id: 1; email: "a@example.com"; tier: "pro"; }
+insert users { id: 2; email: "b@example.com"; tier: "free"; }
+insert orders { id: 100; user_id: 1; total: 50; }
+insert orders { id: 101; user_id: 1; total: 80; }
+analyze users;
+analyze orders;
+explain select email from users where email == "a@example.com";
+explain join users orders on id == user_id;
+explain analyze join users orders on id == user_id;
+joins status;

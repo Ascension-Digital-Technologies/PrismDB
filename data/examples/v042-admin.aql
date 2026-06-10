@@ -1,0 +1,14 @@
+table users { id int primary; name string index; balance decimal; }
+insert users { id: 1; name: "Mario"; balance: 100.5; }
+
+sessions;
+session status;
+
+migration create add_users;
+migration status;
+migration apply;
+
+export users to "exports/users.csv";
+export users to "exports/users.jsonl";
+backup to "backup/v042";
+backup verify "backup/v042";

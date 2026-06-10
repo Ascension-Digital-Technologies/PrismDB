@@ -1,0 +1,10 @@
+auth status;
+auth roles status;
+auth create user admin password "change-me-strong" role admin;
+auth login admin password "change-me-strong";
+auth create role auditor "audit only";
+auth create user analyst password "analyst-pass" role analyst;
+auth grant role auditor to user analyst;
+auth users status;
+auth policy status;
+audit status;

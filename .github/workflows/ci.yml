@@ -1,0 +1,34 @@
+name: PrismDB CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --target prismdb_test_suite prismdb_perf_foundation -j2
+      - name: Tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Benchmark smoke
+        run: |
+          mkdir -p reports
+          ./bin/prismdb_perf_foundation > reports/performance-foundation-ci.txt
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --target prismdb_test_suite prismdb_perf_foundation --config Release
+      - name: Tests
+        shell: cmd
+        run: |
+          ctest --test-dir build --output-on-failure -C Release

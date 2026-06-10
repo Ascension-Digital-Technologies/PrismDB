@@ -1,0 +1,6 @@
+table users { id int primary; name string index; balance decimal index; }
+insert users { id: 1; name: "Mario"; balance: 100.0; }
+insert users { id: 2; name: "Prism"; balance: 200.0; }
+analyze users;
+explain select users where balance >= 100.0;
+explain analyze select users where balance >= 100.0;

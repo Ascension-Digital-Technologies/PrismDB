@@ -1,0 +1,5 @@
+select * from users where name like 'Ma%';
+select distinct name from users order by name asc;
+select * from users order by id asc limit 1 offset 1;
+select * from users where name is not null;
+select * from users where name is null;

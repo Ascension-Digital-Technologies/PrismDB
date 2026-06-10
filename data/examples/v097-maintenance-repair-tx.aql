@@ -1,0 +1,15 @@
+check database;
+compact plan;
+compact preflight;
+compact database;
+compact journal status;
+
+repair plan;
+repair preflight;
+repair execute;
+repair journal status;
+
+transaction status;
+transaction preflight;
+transaction journal status;
+release report;

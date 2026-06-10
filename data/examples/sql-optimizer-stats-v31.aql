@@ -1,0 +1,9 @@
+table users { id int primary; name string; age int index; }
+insert into users (id,name,age) values (1,"mario",30);
+insert into users (id,name,age) values (2,"alex",40);
+insert into users (id,name,age) values (3,"sam",30);
+analyze users;
+planner status;
+query profile users;
+explain select * from users where id == 2;
+explain analyze select * from users where age >= 30;

@@ -1,0 +1,7 @@
+create table accounts (aid int primary, owner string not null);
+insert into accounts (aid, owner) values (1, 'Mario');
+create table invoices (iid int primary, account_id int index, total decimal);
+alter table invoices add foreign key (account_id) references accounts(aid);
+insert into invoices (iid, account_id, total) values (1, 1, 19.99);
+-- This should fail because account 999 does not exist:
+-- insert into invoices (iid, account_id, total) values (2, 999, 1.00);

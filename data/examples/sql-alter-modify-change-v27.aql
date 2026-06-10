@@ -1,0 +1,5 @@
+create table users (id int primary, name string);
+insert into users (id,name) values (1,"mario");
+alter table users modify column name string not null;
+alter table users change column name username string not null;
+select * from users;

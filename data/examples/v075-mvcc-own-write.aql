@@ -1,0 +1,8 @@
+table accounts { id int primary; owner string index; balance decimal; }
+begin snapshot;
+insert accounts { id: 1; owner: "Mario"; balance: 100.0; }
+select accounts where id == 1;
+update accounts set balance = 150.0 where id == 1;
+select accounts where balance >= 150.0;
+mvcc status;
+commit;

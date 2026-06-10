@@ -1,0 +1,13 @@
+# PrismDB MySQL compatibility server configuration
+# Production candidate defaults for v62.
+host = "127.0.0.1"
+port = 3307
+auth_required = true
+required_user = "root"
+default_database = "prismdb"
+max_connections = 128
+connection_timeout_ms = 10000
+protocol_version = "v5"
+charset = "utf8mb4"
+collation = "utf8mb4_general_ci"
+external_client_matrix_required = false

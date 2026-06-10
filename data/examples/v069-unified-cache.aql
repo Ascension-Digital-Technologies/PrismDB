@@ -1,0 +1,6 @@
+cache status;
+cache profile throughput;
+cache status;
+cache clear;
+index status;
+storage cache status;

@@ -1,0 +1,47 @@
+# Build artifacts
+build/
+build-*/
+bin/*
+!bin/.gitkeep
+dist/
+releases/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+install_manifest.txt
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.dylib
+*.exe
+*.pdb
+*.ilk
+*.zip
+*.tar.gz
+*.tgz
+
+# Generated reports and runtime data
+reports/*
+!reports/.gitkeep
+data/reports/*
+!data/reports/.gitkeep
+data/default/
+data/runtime/
+data/tmp/
+*.log
+*.tmp
+
+# Python/cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

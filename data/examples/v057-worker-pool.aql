@@ -1,0 +1,6 @@
+table worker_rows { id int primary; group int index; value decimal; }
+insert worker_rows { id: 1; group: 1; value: 10.0; }
+insert worker_rows { id: 2; group: 1; value: 20.0; }
+select worker_rows where value > 10;
+worker status;
+benchmark history;

@@ -1,0 +1,7 @@
+create view active_users as select * from users where id = 1;
+view status;
+plan cache status;
+optimizer stats status;
+sql errors status;
+sql full gate;
+drop view active_users;

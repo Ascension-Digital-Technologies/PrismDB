@@ -1,0 +1,7 @@
+security status;
+auth status;
+auth create user admin password "change-me-strong" role admin;
+auth login admin password "wrong-password";
+auth login admin password "change-me-strong";
+auth status;
+auth logout;

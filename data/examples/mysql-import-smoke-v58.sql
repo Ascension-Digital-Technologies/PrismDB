@@ -1,0 +1,4 @@
+CREATE DATABASE app;
+USE app;
+CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(80));
+INSERT INTO users VALUES (1, 'Mario');

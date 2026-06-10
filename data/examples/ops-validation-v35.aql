@@ -1,0 +1,12 @@
+-- PrismDB v35 ops validation smoke script
+
+database status;
+health check;
+query status;
+planner status;
+storage stats;
+wal stats;
+replication status;
+backup pitr status;
+transaction status;
+latency;

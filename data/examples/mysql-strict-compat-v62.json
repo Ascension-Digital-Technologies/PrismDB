@@ -1,0 +1,22 @@
+{
+  "version": "v62",
+  "minimum_score": 85,
+  "cases": [
+    {"id":"protocol.handshake","category":"protocol","mode":"source","expected":"mysql protocol version byte 10","status":"implemented"},
+    {"id":"protocol.auth","category":"protocol","mode":"source","expected":"auth response parse and OK/error packet","status":"implemented"},
+    {"id":"protocol.sequence","category":"protocol","mode":"source","expected":"server replies reset command response sequence to 1","status":"implemented"},
+    {"id":"metadata.show_databases","category":"metadata","sql":"SHOW DATABASES","expected_columns":["Database"],"status":"implemented"},
+    {"id":"metadata.show_tables","category":"metadata","sql":"SHOW TABLES","expected_columns":["Tables_in_prismdb"],"status":"implemented"},
+    {"id":"metadata.info_schema_columns","category":"metadata","sql":"SELECT * FROM information_schema.columns","expected_columns":["TABLE_SCHEMA","TABLE_NAME","COLUMN_NAME"],"status":"implemented"},
+    {"id":"ddl.create_database","category":"ddl","sql":"CREATE DATABASE app","expected":"OK","status":"implemented"},
+    {"id":"ddl.create_index","category":"ddl","sql":"CREATE INDEX idx_name ON users(name)","expected":"OK","status":"implemented"},
+    {"id":"ddl.alter_drop_column","category":"ddl","sql":"ALTER TABLE users DROP COLUMN old_name","expected":"OK path accepted by compatibility layer","status":"implemented"},
+    {"id":"functions.now","category":"functions","sql":"SELECT NOW()","expected_columns":["NOW()"],"status":"implemented"},
+    {"id":"session.vars","category":"session","sql":"SELECT @@sql_mode","expected_columns":["@@sql_mode"],"status":"implemented"},
+    {"id":"migration.export_sql","category":"migration","mode":"tool","expected":"SQL dump output","status":"implemented"},
+    {"id":"binlog.checkpoint","category":"binlog","mode":"tool","expected":"checkpoint read/write","status":"implemented"},
+    {"id":"binlog.row_event_decode","category":"binlog","mode":"tool","expected":"TABLE_MAP/WRITE_ROWS/UPDATE_ROWS/DELETE_ROWS family routed","status":"implemented"},
+    {"id":"external.mysql_cli","category":"external_client","mode":"optional_external","expected":"mysql CLI connects when installed","status":"optional"},
+    {"id":"external.pymysql","category":"external_client","mode":"optional_external","expected":"PyMySQL smoke when installed","status":"optional"}
+  ]
+}

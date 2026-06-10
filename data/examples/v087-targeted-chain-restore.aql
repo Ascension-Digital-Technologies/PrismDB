@@ -1,0 +1,7 @@
+-- PrismDB v0.87.0 targeted backup-chain restore
+backup chain status;
+backup chain verify "backups";
+
+-- Replace the example ID with a backup_id returned by backup/backup incremental.
+restore chain plan "backups" to "1710000000000";
+restore chain from "backups" to "1710000000000";

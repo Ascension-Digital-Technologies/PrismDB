@@ -1,0 +1,7 @@
+table users { id int primary; name string index; balance decimal; }
+insert users { id: 1; name: "Mario"; balance: 100.0; }
+insert users { id: 2; name: "Prism"; balance: 200.0; }
+select users where id == 1;
+select users where id >= 1;
+select users order by name asc;
+index status users;

@@ -1,0 +1,16 @@
+auth create user admin password "change-me-strong" role admin;
+auth login admin password "change-me-strong";
+table users { id int primary; name string index; email string unique; balance decimal encrypted; }
+insert users { id: 1; name: "Mario"; email: "mario@example.com"; balance: 250.50; }
+insert users { id: 2; name: "Alice"; email: "alice@example.com"; balance: 50.00; }
+explain analyze select users where balance > 100;
+metrics;
+latency;
+cache set "session:1" "abc" ttl 60;
+cache list push jobs "task1";
+cache setadd online "mario";
+cache zadd leaderboard 100 "Mario";
+cache stream add events "login";
+checkpoint;
+compact users;
+recover;

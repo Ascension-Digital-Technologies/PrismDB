@@ -1,0 +1,5 @@
+-- PrismDB v0.91 integrity checker + repair planner
+check database;
+check table users;
+check indexes;
+repair plan;

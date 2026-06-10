@@ -1,0 +1,16 @@
+auth create user admin password "change-me-strong" role admin;
+auth login admin password "change-me-strong";
+
+table trades {
+  id int primary;
+  symbol string index;
+  price decimal;
+};
+
+insert trades { id: 1; symbol: "ARC"; price: 10.0; }
+insert trades { id: 2; symbol: "ARC"; price: 15.5; }
+insert trades { id: 3; symbol: "USDx"; price: 1.0; }
+
+select trades where price > 9.0;
+vector status;
+explain select trades where price > 9.0;

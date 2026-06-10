@@ -1,0 +1,5 @@
+wal status;
+wal archive status;
+wal replay verify;
+recover database;
+release report;

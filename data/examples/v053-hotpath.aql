@@ -1,0 +1,5 @@
+table users { id int primary; name string index; balance decimal; }
+insert users { id: 1; name: "Mario"; balance: 100.0; }
+prepare rich as select users where balance > 50;
+execute rich;
+hotpath status;

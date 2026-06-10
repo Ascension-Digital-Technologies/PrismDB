@@ -1,0 +1,11 @@
+table users { id int primary; name string index; balance decimal index; };
+insert users { id: 1; name: "Mario"; balance: 100.5; };
+insert users { id: 2; name: "Alice"; balance: 220.0; };
+update users where id == 2 { balance: 230.0; };
+compact status;
+compact plan users;
+compact preflight users;
+explain select users where balance >= 100.0;
+explain analyze select users where balance >= 100.0;
+compact users;
+check database;

@@ -1,0 +1,7 @@
+table users { id int primary; name string index; email string unique; balance decimal encrypted; }
+insert users { id: 1; name: "Mario"; email: "mario@example.com"; balance: 250.50; }
+set durability = throughput;
+explain select users where balance > 100;
+prepare rich_users as select users where balance > 100;
+execute rich_users;
+server mode;

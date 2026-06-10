@@ -1,0 +1,11 @@
+table trades { id int primary; symbol string index; price decimal; qty int; }
+insert trades { id: 1; symbol: "ARC"; price: 10.0; qty: 2; }
+insert trades { id: 2; symbol: "ARC"; price: 12.5; qty: 3; }
+insert trades { id: 3; symbol: "USDx"; price: 1.0; qty: 10; }
+aggregate trades count;
+aggregate trades sum price;
+aggregate trades avg price;
+aggregate trades max qty;
+aggregate trades sum price group by symbol;
+explain analyze aggregate trades avg price;
+aggregates status;

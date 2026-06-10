@@ -1,0 +1,6 @@
+CREATE TABLE products (pid int primary, title string index, price decimal);
+INSERT INTO products (pid, title, price) VALUES (10, 'Keyboard', 99.99);
+INSERT INTO products (pid, title, price) VALUES (11, 'Mouse', 25.50);
+SELECT title AS product_name, price AS amount FROM products AS p ORDER BY price DESC LIMIT 1;
+SELECT * FROM products WHERE pid <> 11;
+SELECT * FROM users AS u JOIN orders AS o ON u.id = o.user_id;

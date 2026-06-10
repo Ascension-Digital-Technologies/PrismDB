@@ -1,0 +1,6 @@
+GTID_EVENT|app||uuid:1
+TABLE_MAP|app|users|table id=42
+WRITE_ROWS|app|users|insert id=1
+UPDATE_ROWS|app|users|update id=1
+DELETE_ROWS|app|users|delete id=1
+XID_EVENT|app||commit

@@ -1,0 +1,5 @@
+backup status;
+backup to "./backup-v82";
+backup verify "./backup-v82";
+restore verify "./backup-v82";
+restore dry-run "./backup-v82";

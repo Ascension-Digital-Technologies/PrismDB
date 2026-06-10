@@ -1,0 +1,5 @@
+# These commands are intended to be sent over protocol frames.
+auth login admin password "change-me-strong";
+prepare rich_users as select users where balance > 100;
+execute rich_users;
+select users where balance > 100;

@@ -1,0 +1,5 @@
+replication status;
+replication follow "127.0.0.1:7777";
+replication status;
+replication promote;
+replication status;

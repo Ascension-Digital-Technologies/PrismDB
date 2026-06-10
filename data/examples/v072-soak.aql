@@ -1,0 +1,6 @@
+hardening status;
+soak status;
+soak run iterations 10 rows 2 mode short;
+soak status;
+regression status;
+release report;

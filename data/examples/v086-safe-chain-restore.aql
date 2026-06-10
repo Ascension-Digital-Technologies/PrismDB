@@ -1,0 +1,7 @@
+-- PrismDB v0.86.0 safe backup-chain restore
+backup to "backups/full-001";
+cache set "restore:demo" "base";
+backup incremental to "backups/inc-002";
+backup chain verify "backups";
+restore chain plan "backups";
+restore chain from "backups";

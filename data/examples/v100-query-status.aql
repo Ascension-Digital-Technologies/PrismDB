@@ -1,0 +1,4 @@
+query status;
+query profile users;
+query slow status;
+planner status;

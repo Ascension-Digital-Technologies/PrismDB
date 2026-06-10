@@ -1,0 +1,11 @@
+database status;
+storage stats;
+wal stats;
+query stats;
+backup stats;
+health check;
+metrics status;
+auth enforcement status;
+transaction stress status;
+transaction stress run 8;
+transaction journal status;

@@ -1,0 +1,4 @@
+server status;
+server protocol;
+server health;
+server mode;

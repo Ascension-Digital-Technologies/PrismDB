@@ -1,0 +1,9 @@
+planner status;
+index advisor;
+index advisor users;
+explain select users where id == 1;
+explain analyze select users where balance > 100;
+transaction status;
+transaction preflight;
+tx status;
+tx preflight;

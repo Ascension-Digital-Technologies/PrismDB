@@ -1,0 +1,8 @@
+auth create user admin password "change-me-strong" role admin;
+auth login admin password "change-me-strong";
+table accounts { id int primary; owner string index; balance decimal; }
+insert accounts { id: 1; owner: "Mario"; balance: 100.0; }
+begin snapshot;
+select accounts where balance >= 100.0;
+mvcc status;
+rollback;

@@ -1,0 +1,6 @@
+set durability = throughput;
+checkpoint;
+checkpoint status;
+wal replay status;
+recover status;
+release report;

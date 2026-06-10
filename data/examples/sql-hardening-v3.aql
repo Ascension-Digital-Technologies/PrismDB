@@ -1,0 +1,8 @@
+CREATE TABLE users { id int primary; name string index; email string unique; balance decimal; };
+INSERT INTO users (id, name, email, balance) VALUES (1, "Mario", "mario@example.com", 250.50);
+SELECT id, name FROM users WHERE id = 1;
+SELECT * FROM users ORDER BY name DESC LIMIT 1;
+CREATE TABLE orders { oid int primary; user_id int index; amount decimal; };
+INSERT INTO orders (oid, user_id, amount) VALUES (100, 1, 25.00);
+SELECT * FROM users JOIN orders ON id = user_id;
+SELECT count(*) FROM orders GROUP BY user_id;

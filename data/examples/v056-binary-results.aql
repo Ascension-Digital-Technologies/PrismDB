@@ -1,0 +1,4 @@
+# v0.56.0 binary result protocol smoke example
+server mode;
+format status;
+metrics;

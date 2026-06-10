@@ -1,0 +1,16 @@
+table users {
+  id int primary;
+  name string index;
+  balance int index;
+};
+
+insert users { id: 1; name: "Mario"; balance: 500; };
+insert users { id: 2; name: "Alice"; balance: 200; };
+insert users { id: 3; name: "Bob"; balance: 300; };
+
+analyze users;
+query status;
+query profile users;
+explain select users where balance > 100 order by id asc limit 2;
+explain analyze select users where balance > 100 order by id asc limit 2;
+select users where balance > 100 order by id asc limit 2;

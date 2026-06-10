@@ -1,0 +1,11 @@
+table users { id int primary; name string index; email string unique; balance decimal encrypted; }
+insert users { id: 1; name: "Mario"; email: "mario@example.com"; balance: 250.50; }
+insert users { id: 2; name: "Alice"; email: "alice@example.com"; balance: 50.00; }
+select users where id == 1;
+select users where id >= 2;
+select users order by name desc;
+update users where id == 1 { name: "MarioV"; balance: 999.25; };
+select users where name == "MarioV";
+delete users where id == 2;
+select users;
+explain select users where name == "MarioV";

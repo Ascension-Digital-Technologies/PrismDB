@@ -1,0 +1,13 @@
+-- PrismDB v0.89 restore journal + chain rollback
+
+backup to "backups/full-001";
+cache set "restore:marker" "before";
+backup incremental to "backups/inc-002";
+
+backup chain verify "backups";
+restore chain preflight "backups";
+restore chain from "backups";
+
+restore journal status;
+restore chain rollback;
+restore journal status;

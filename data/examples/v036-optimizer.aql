@@ -1,0 +1,6 @@
+table metrics { id int primary; name string index; value decimal; };
+insert metrics { id: 1; name: "a"; value: 10.0; };
+insert metrics { id: 2; name: "b"; value: 20.0; };
+analyze metrics;
+explain select metrics where value > 15;
+explain analyze select metrics where value > 15;

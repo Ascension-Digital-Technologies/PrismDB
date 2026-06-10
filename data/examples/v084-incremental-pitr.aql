@@ -1,0 +1,16 @@
+auth create user admin password "change-me-strong" role admin;
+auth login admin password "change-me-strong";
+
+table users { id int primary; name string index; email string unique; balance decimal encrypted; }
+insert users { id: 1; name: "Mario"; email: "mario@example.com"; balance: 250.50; }
+
+backup status;
+backup to "backups/full-001";
+backup verify "backups/full-001";
+restore plan "backups/full-001";
+
+cache set "backup:delta" "1";
+backup incremental to "backups/incremental-001";
+backup verify "backups/incremental-001";
+backup pitr status;
+restore plan "backups/incremental-001";

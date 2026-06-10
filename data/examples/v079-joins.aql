@@ -1,0 +1,7 @@
+table users { id int primary; name string index; }
+table orders { id int primary; user_id int index; total decimal; }
+insert users { id: 1; name: "Mario"; }
+insert orders { id: 1; user_id: 1; total: 100.0; }
+join users orders on id == user_id;
+explain analyze join users orders on id == user_id;
+joins status;

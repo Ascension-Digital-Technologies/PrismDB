@@ -1,0 +1,10 @@
+-- PrismDB v0.88 restore-chain preflight
+backup status;
+backup to "backups/full-001";
+backup incremental to "backups/inc-002";
+backup chain verify "backups";
+restore chain plan "backups";
+restore chain preflight "backups";
+-- Optional bounded restore point:
+-- restore chain preflight "backups" to "backup_id";
+-- restore chain from "backups" to "backup_id";

@@ -1,0 +1,4 @@
+table users { id int primary; name string null; age int null; }
+insert users { id: 1; name: "Mario"; age: 30; }
+insert users { id: 2; name: null; age: 40; }
+select coalesce(name, "unknown") as display, cast(age as string) as age_text, nullif(age, 40) as not_40 from users order by id;

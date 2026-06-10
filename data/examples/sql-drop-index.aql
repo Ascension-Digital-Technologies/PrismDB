@@ -1,0 +1,6 @@
+CREATE TABLE logs { lid int primary; user_id int; message string; };
+INSERT INTO logs (lid, user_id, message) VALUES (1, 1, 'hello');
+CREATE INDEX idx_logs_user ON logs (user_id);
+CREATE UNIQUE INDEX ux_logs_message ON logs (message);
+DROP INDEX ux_logs_message ON logs;
+DROP INDEX idx_logs_user ON logs (user_id);

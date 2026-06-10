@@ -1,0 +1,5 @@
+CREATE TABLE accounts (aid int primary, owner string not null, acct_status string not null default 'active');
+INSERT INTO accounts (aid, owner) VALUES (1, 'Mario');
+SELECT aid, owner, acct_status FROM accounts WHERE aid = 1;
+ALTER TABLE accounts ADD COLUMN tier string not null default 'standard';
+SELECT aid, tier FROM accounts WHERE aid = 1;

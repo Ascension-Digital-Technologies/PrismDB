@@ -1,0 +1,13 @@
+table a { id int; name string; }
+insert into a (id,name) values (1,"one");
+insert into a (id,name) values (2,"two");
+
+table b { id int; name string; }
+insert into b (id,name) values (2,"two");
+insert into b (id,name) values (3,"three");
+
+select id from a union select id from b;
+select id from a union all select id from b;
+select id from a intersect select id from b;
+select id from a except select id from b;
+select row_number() as rn, id from a order by id;
