@@ -98,7 +98,6 @@ Start here:
 
 - [Build and run](docs/BUILD-RUN.md)
 - [Architecture](docs/ARCHITECTURE.md)
-- [Installation](docs/INSTALLATION.md)
 - [Operations](docs/OPERATIONS.md)
 - [MySQL compatibility](docs/MYSQL-COMPATIBILITY.md)
 - [Performance](docs/PERFORMANCE.md)

@@ -9,14 +9,14 @@
 - Added v131 stable release-candidate gate and packaging scripts.
 - Cleaned top-level docs into a current release-focused set and archived older milestone notes.
 
-# 1.5.6-v126-final-regression-release-candidate
+## 1.5.6-v126-final-regression-release-candidate
 
 - Added a dedicated transaction/index visibility regression gate covering commit, rollback, update, delete, reopen, checkpoint, and recovery visibility behavior.
 - Added a legacy name scan release gate to prevent old pre-Prism naming from returning to source/docs/scripts/reports.
 - Added v126 final regression release gate combining unit tests, conformance, performance foundation, transaction visibility gate, and legacy-name scan.
 - Updated package version to final regression release candidate.
 
-# 1.5.5-v125-transaction-visibility-correctness
+## 1.5.5-v125-transaction-visibility-correctness
 
 - Fixed committed transaction visibility in the current database handle by flushing WAL commit events and tracking runtime committed transaction ids.
 - Hydrated runtime committed transaction ids during database open.
@@ -24,15 +24,13 @@
 - Added `docs/TRANSACTION-VISIBILITY-CORRECTNESS-v125.md`.
 - Rebuilt and reran unit, conformance, performance foundation, and MySQL target validation.
 
-# 1.5.5-v125-transaction-visibility-correctness
+### Additional correctness fixes
 
 - Fixed committed transaction visibility after commit in throughput durability mode by preserving committed transaction ids in memory and flushing transaction commit records.
 - Fixed persisted committed insert visibility across reopen by hydrating committed transaction ids during database open.
 - Fixed stale index sidecar/cache reuse after same-tick index appends by advancing index log timestamps and invalidating index block cache metadata.
 - Added WAL flush API used by transaction commit to make committed rows visible to newly opened database handles.
 - Restored full `prismdb_tests` runtime correctness pass.
-
-# Changelog
 
 ## 1.5.4-v124-github-ready-prism-cleanup
 
@@ -71,7 +69,7 @@
 - Added benchmark cases for direct primary-key update and delete hot paths.
 - Updated hotpath status and performance documentation.
 
-# v1.1.0-v68 - Batched Write Hot Path
+## v1.1.0-v68 - Batched Write Hot Path
 
 - Added `TableFile::tombstone_many_tx` to avoid per-row tombstone/meta file opens on deletes and updates.
 - Reworked update execution to batch WAL append, tombstones, table appends, and index appends after validation.
@@ -79,7 +77,7 @@
 - Expanded the performance foundation benchmark with `update_range_batch` and `delete_range_batch`.
 - Updated hot-path status output to expose v68 write batching state.
 
-# v67 - Performance Runtime + WAL Writer Foundation
+## v67 - Performance Runtime + WAL Writer Foundation
 
 - Added persistent WAL append stream foundation.
 - Added persistent commit metadata stream foundation.
